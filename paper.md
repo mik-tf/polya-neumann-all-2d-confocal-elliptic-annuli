@@ -26,7 +26,7 @@ where $N_N(\Omega; k)$ counts the Neumann eigenvalues of $-\Delta$ not exceeding
 
 **Keywords.** Pólya's conjecture; Neumann Laplacian; free membrane; Weyl law; confocal elliptic annuli; focal slit; Mathieu functions; Prüfer angle; interval arithmetic; Lean 4.
 
-*Version 1.0, 2026-12-21. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 1.0.1, 2026-12-21. DOI: [10.5281/zenodo.25503160](https://doi.org/10.5281/zenodo.25503160). CC BY 4.0; the accompanying code is MIT-licensed.*
 
 # Introduction and Main Results {#sec.intro}
 
@@ -619,7 +619,7 @@ The result is the Neumann counterpart of the Dirichlet theorem for the same fami
 
 # Code and data {#sec.code}
 
-The code and data are archived at https://github.com/mik-tf/polya-neumann-all-2d-confocal-elliptic-annuli; the archived DOI is added in version 1.0.1.
+The code and data are archived at https://github.com/mik-tf/polya-neumann-all-2d-confocal-elliptic-annuli (DOI: 10.5281/zenodo.25503160).
 
 The package that accompanies this paper contains:
 

@@ -24,7 +24,7 @@ Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
 **Keywords.** Pólya's conjecture; Neumann eigenvalues; Weyl law; confocal elliptic annuli; Mathieu functions; interval arithmetic; Lean 4.
 
-*Version 1.0, 2026-12-21. This text is licensed under CC BY 4.0.*
+*Version 1.0.1, 2026-12-21. DOI: [10.5281/zenodo.25503160](https://doi.org/10.5281/zenodo.25503160). This text is licensed under CC BY 4.0.*
 
 # A drum with free edges {#sec.intro}
 
