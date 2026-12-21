@@ -1,0 +1,43 @@
+STAGE 3 ZERO-LIBM OUTWARD-ROUNDED C99 COMPACT-CORE CERTIFICATE
+CORE CONSTANTS: PI=[3.141592653589793, 3.141592653589794] E_ANG=4.175010606 VAALER_2C3=0.250241911 VAALER_2QMAX=0.922761479 F_SEC_CHK=0.899607960
+
+=== SECTION 1: RIGHT-WALL COLLAPSE MU1 IN [1.20, 2.40] (ALL H > 0 CLOSED) ===
+  MU1 [2.300, 2.400] x H [0.560, 2.600] : ok=1 | cells=   82 slabs= 179996
+  MU1 [1.900, 2.300] x H [0.560, 3.300] : ok=1 | cells=  214 slabs= 734600
+  MU1 [1.500, 1.900] x H [0.560, 4.100] : ok=1 | cells=  357 slabs=1153828
+  MU1 [1.350, 1.500] x H [0.440, 4.100] : ok=1 | cells=  230 slabs= 786068
+  MU1 [1.200, 1.350] x H [0.440, 1.500] : ok=1 | cells=  118 slabs= 109356
+  MU1 [1.200, 1.350] x H [1.500, 2.900] : ok=1 | cells=  242 slabs=1330135
+  MU1 [1.200, 1.350] x H [2.900, 4.800] : ok=1 | cells=   22 slabs= 220463
+
+=== SECTION 2: TOP-WALL COLLAPSE H IN [5.05, 5.55] (ALL MU1 >= 0 CLOSED, INCL. FOCAL SLIT) ===
+  MU1 [0.000, 0.150] x H [5.050, 5.550] : ok=1 | cells=   14 slabs= 117876
+  MU1 [0.150, 0.350] x H [5.050, 5.550] : ok=1 | cells=    1 slabs=  18808
+  MU1 [0.350, 0.550] x H [5.050, 5.550] : ok=1 | cells=    1 slabs=  14068
+
+=== SECTION 3: UPPER-INTERIOR STAIRCASE DESCENT ON MU1 IN [0.25, 1.20] ===
+  MU1 [1.000, 1.200] x H [2.800, 4.800] : ok=1 | cells=   67 slabs= 717138
+  MU1 [0.875, 1.000] x H [3.200, 4.800] : ok=1 | cells=   22 slabs= 268693
+  MU1 [0.750, 0.875] x H [3.450, 4.800] : ok=1 | cells=   16 slabs= 219554
+  MU1 [0.550, 0.750] x H [3.800, 4.800] : ok=1 | cells=   16 slabs= 282875
+  MU1 [0.500, 0.550] x H [4.000, 5.050] : ok=1 | cells=    7 slabs= 123426
+  MU1 [0.350, 0.500] x H [4.350, 5.050] : ok=1 | cells=    9 slabs= 170979
+  MU1 [0.300, 0.350] x H [4.650, 5.050] : ok=1 | cells=    2 slabs=  55622
+  MU1 [0.250, 0.300] x H [4.850, 5.050] : ok=1 | cells=    1 slabs=  24121
+
+=== SECTION 4: LOWER-INTERIOR THIN-TO-MEDIUM LIFT ON MU1 IN [0.50, 1.20] ===
+  MU1 [1.100, 1.200] x H [0.440, 1.250] : ok=1 | cells=  100 slabs=  73885
+  MU1 [1.000, 1.100] x H [0.440, 1.100] : ok=1 | cells=  136 slabs=  94143
+  MU1 [0.850, 1.000] x H [0.375, 1.000] : ok=1 | cells=  481 slabs= 276668
+  MU1 [0.750, 0.850] x H [0.375, 0.800] : ok=1 | cells=  314 slabs= 155407
+  MU1 [0.650, 0.750] x H [0.290, 0.750] : ok=1 | cells=  601 slabs= 311815
+  MU1 [0.500, 0.650] x H [0.290, 0.380] : ok=1 | cells=  152 slabs=  41958
+
+SECTION SUMMARIES:
+  SEC 1 : cells= 1265 slabs=4514446
+  SEC 2 : cells=   16 slabs= 150752
+  SEC 3 : cells=  140 slabs=1862408
+  SEC 4 : cells= 1784 slabs= 953876
+STAGE 3 SUMMARY: blocks=24 cells=3205 slabs=7481482 | ALL_H_CLOSED_ABOVE_MU1 = 1.20 | ALL_MU1_CLOSED_ABOVE_H = 5.05
+
+OVERALL VERDICT: PASS | NFAIL = 0

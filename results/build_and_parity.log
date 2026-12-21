@@ -1,0 +1,63 @@
+=== Build and parity verification (2026-12-21T09:07:19Z) ===
+Arch: x86_64
+GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+[PASS] stage1_thin_ring_cert.c -O0: FMA=0
+[PASS] stage1_thin_ring_cert.c -O2: FMA=0
+[PASS] stage1_thin_ring_cert.c: zero libm linkage (readelf -d clean)
+[PASS] stage1: -O0 == -O2 byte-identical (sha256=0896e5017339fdac886158efe3dee0abc9cefc10f48db5f1ebe1619e5bc02506)
+[PASS] stage5_ref24.c -O0: FMA=0
+[PASS] stage5_ref24.c -O2: FMA=0
+[PASS] stage5_ref24.c: zero libm linkage (readelf -d clean)
+[PASS] ref24: -O0 == -O2 byte-identical (sha256=b796d9309e1baab15f5f7f5b0a396c2ee61dec4065b8adebcbc04e343cd2d83c)
+[PASS] ref24: output identical to shipped results/stage5_ref24_O0.txt
+[PASS] stage1: output matches shipped results/stage1_thin_ring_cert_O0.txt
+code/build_and_verify.sh: OK
+code/c99_build_check.log: OK
+code/c99_cert.sh: OK
+code/make_figures.py: OK
+code/stage1_newton_probe.c: OK
+code/stage1_thin_ring_cert.c: OK
+code/stage2_hthin_and_outer_cert.c: OK
+code/stage3_compact_core_cert.c: OK
+code/stage4_compact_core_cert.c: OK
+code/stage5_core.h: OK
+code/stage5_cpu_bfs.c: OK
+code/stage5_final_closure_cert.c: OK
+code/stage5_h100.cu: OK
+code/stage5_host_init.h: OK
+code/stage5_ref24.c: OK
+lean/.gitignore: OK
+lean/AxiomsCheck.lean: OK
+lean/BUILD_LOG.txt: OK
+lean/PolyaNeumannConfocal2D.lean: OK
+lean/PolyaNeumannConfocal2D/BoxData.lean: OK
+lean/PolyaNeumannConfocal2D/EllipticCoordinates.lean: OK
+lean/PolyaNeumannConfocal2D/FocalSlit.lean: OK
+lean/PolyaNeumannConfocal2D/GluingCover.lean: OK
+lean/PolyaNeumannConfocal2D/GridCover.lean: OK
+lean/PolyaNeumannConfocal2D/Manifest.lean: OK
+lean/PolyaNeumannConfocal2D/MasterAssembly.lean: OK
+lean/PolyaNeumannConfocal2D/NeumannCounting.lean: OK
+lean/README.md: OK
+lean/axioms.txt: OK
+lean/lakefile.toml: OK
+lean/lean-toolchain: OK
+lean/leanchecker_BoxData.txt: OK
+lean/leanchecker_EllipticCoordinates.txt: OK
+lean/leanchecker_FocalSlit.txt: OK
+lean/leanchecker_GluingCover.txt: OK
+lean/leanchecker_GridCover.txt: OK
+lean/leanchecker_Manifest.txt: OK
+lean/leanchecker_MasterAssembly.txt: OK
+lean/leanchecker_NeumannCounting.txt: OK
+lean/leanchecker_root.txt: OK
+results/stage1_newton_probe_out.txt: OK
+results/stage1_thin_ring_cert_O0.txt: OK
+results/stage2_hthin_and_outer_cert_O0.txt: OK
+results/stage3_compact_core_cert_O0.txt: OK
+results/stage4_compact_core_cert_O0.txt: OK
+results/stage5_ref24_O0.txt: OK
+results/stage5_spotcheck_O0_eq_O2.txt: OK
+results/stage5_strip_summary.txt: OK
+[PASS] sha256sum -c results/SHA256SUMS.txt
+ALL BUILD AND PARITY CHECKS PASSED.

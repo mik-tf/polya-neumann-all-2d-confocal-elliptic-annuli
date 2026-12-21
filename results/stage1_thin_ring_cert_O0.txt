@@ -1,0 +1,25 @@
+# Stage 1 Zero-libm Outward-Rounded Interval Certifier 
+# Domain: All 2D Confocal Elliptic Annuli Omega(mu1, mu1 + h), ALL mu1 in [0, +infinity), ALL k >= 0
+CERTIFIED_PI          = [3.1415926535897927, 3.1415926535897940]
+CERTIFIED_C_PLUS      = 0.214601836 (lower bound on 1 - pi/4)
+CERTIFIED_E_ANG_MINUS = 4.600000001 (all q >= 0, all b in R)
+
+BOX [0.0000, 0.0050] -> h_thin >= 0.087999999 (alpha_lo=0.449356, k0<=1031.88 <= K_W_hi>=1050.80)
+BOX [0.0950, 0.1000] -> h_thin >= 0.054499999 (alpha_lo=0.459938, k0<=1200.09 <= K_W_hi>=1207.88)
+BOX [0.1000, 0.1200] -> h_thin >= 0.047999999 (alpha_lo=0.440323, k0<=1440.51 <= K_W_hi>=1445.76)
+BOX [0.5000, 0.5200] -> h_thin >= 0.026499999 (alpha_lo=0.434409, k0<=2408.21 <= K_W_hi>=2428.56)
+BOX [1.4800, 1.5000] -> h_thin >= 0.024499999 (alpha_lo=0.439972, k0<=2532.24 <= K_W_hi>=2544.93)
+BOX [1.5000, 1.6000] -> h_thin >= 0.023999999 (alpha_lo=0.437569, k0<=2599.02 <= K_W_hi>=2637.15)
+BOX [3.9000, 4.0000] -> h_thin >= 0.024499999 (alpha_lo=0.442564, k0<=2495.56 <= K_W_hi>=2554.56)
+BOX [4.0000, +inf)  -> h_thin >= 0.024499999 (alpha_lo=0.442441, k0<=2497.59 <= K_W_hi>=2553.83)
+
+# Regional Summary (ALL k >= 0, gap-free cover of mu1 in [0, +infinity)):
+REGION_SLIT_0_TO_0.10     h_thin >= 0.054499999
+REGION_MID_0.10_TO_1.50   h_thin >= 0.023999999
+REGION_OUTER_1.50_TO_4.00 h_thin >= 0.023999999
+REGION_INF_4.00_TO_INF    h_thin >= 0.024499999
+TOTAL_MU1_BOXES           = 116
+BINDING_BOX               = [1.0400, 1.0600]
+GLOBAL_H_THIN_ALL_MU1     = 0.023999999
+NFAIL                     = 0
+VERDICT                   = CERTIFIED_UNCONDITIONAL

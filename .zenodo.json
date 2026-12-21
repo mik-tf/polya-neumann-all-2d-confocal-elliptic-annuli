@@ -1,0 +1,33 @@
+{
+  "title": "Neumann Pólya's Conjecture for All Two-Dimensional Confocal Elliptic Annuli",
+  "version": "1.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mik-tf/polya-neumann-all-2d-confocal-elliptic-annuli",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ],
+  "description": "We prove Pólya's conjecture for the Neumann Laplacian across the entire two-parameter family of two-dimensional confocal elliptic annuli Omega(mu_1, mu_1 + h), for every inner confocal coordinate mu_1 in [0, infinity), including the degenerate focal-slit domain mu_1 = 0 (the full ellipse with an insulated crack along the focal segment), every radial width h in (0, infinity), and every wavenumber k >= 0: the Neumann counting function satisfies N_N(Omega; k) >= |Omega| k^2 / (4 pi), the zero mode included. The parameter half-plane is closed in five stages: exact Prüfer-angle counting for thin rings, outer-radius monotonicity, two compact-core interval certificates, and a final quadtree closure of the remaining strips. The certificates are zero-libm outward-rounded C99 programs (0 FMA; the Stage 1 log, the 24-box harness and the twelve Stage 5 spot checks are byte-identical between -O0 and -O2).",
+  "creators": [
+    {
+      "name": "Perreault, Michaël",
+      "orcid": "0009-0003-0017-7658",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Pólya's conjecture",
+    "Neumann Laplacian",
+    "Weyl law",
+    "confocal elliptic annuli",
+    "Mathieu functions",
+    "Prüfer angle",
+    "interval arithmetic",
+    "Lean 4"
+  ],
+  "language": "eng"
+}

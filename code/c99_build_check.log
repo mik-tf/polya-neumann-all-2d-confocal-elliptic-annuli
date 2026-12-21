@@ -1,0 +1,7 @@
+Build record for stage1_thin_ring_cert.c and stage5_ref24.c
+flags: -std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror (no -lm)
+libm_linked: 0
+FMA=0 (-O0 and -O2 objdump -d verified)
+-O0 == -O2 (byte-identical sha256)
+sha256_stage1: 0896e5017339fdac886158efe3dee0abc9cefc10f48db5f1ebe1619e5bc02506
+sha256_ref24: b796d9309e1baab15f5f7f5b0a396c2ee61dec4065b8adebcbc04e343cd2d83c

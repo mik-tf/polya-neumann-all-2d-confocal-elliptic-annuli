@@ -1,0 +1,8 @@
+name = "polya_neumann_confocal_2d"
+version = "1.0.0"
+defaultTargets = ["PolyaNeumannConfocal2D"]
+
+[[lean_lib]]
+name = "PolyaNeumannConfocal2D"
+roots = ["PolyaNeumannConfocal2D"]
+globs = ["PolyaNeumannConfocal2D", "PolyaNeumannConfocal2D.+"]

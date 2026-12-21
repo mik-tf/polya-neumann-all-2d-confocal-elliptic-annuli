@@ -1,0 +1,33 @@
+STAGE 5 INDEPENDENT CPU -O0 == -O2 BYTE-IDENTICAL SPOT-CHECK
+Compiler flags: gcc -std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror (-O0 vs -O2, zero -lm)
+Binary hygiene: math.h includes=0 NEEDED_O0=[libc.so.6] NEEDED_O2=[libc.so.6] FMA_O0=0 FMA_O2=0
+Strip table in stage5_leaf_coords.c: MATCH
+
+[01/12] PASS | highest_kt_global         | s04_m00_h07_q32112     | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.083593750000,0.083984375000]x[1.880859375000,1.883593750000] ok=1 cells=4 slabs=59281 max_depth=2 max_kt=10160.000000000 hard_kr=10160.066273952(hex=40c3d8087baa351b) hard_kt=10160.000000000(hex=40c3d80000000000) nfail=0
+[02/12] PASS | deepest_q6_strip2         | s02_m02_h04_q223211    | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.027148437500,0.027343750000]x[1.642832031250,1.644233398438] ok=1 cells=4 slabs=49443 max_depth=2 max_kt=10160.000000000 hard_kr=10160.057846167(hex=40c3d8076780d114) hard_kt=10160.000000000(hex=40c3d80000000000) nfail=0
+[03/12] PASS | focal_slit_strip2_high_kt | s02_m00_h09_q22002     | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.000000000000,0.000390625000]x[2.077255859375,2.080058593750] ok=1 cells=8 slabs=106081 max_depth=3 max_kt=9760.000000000 hard_kr=9760.001611689(hex=40c3100034cfd46b) hard_kt=9760.000000000(hex=40c3100000000000) nfail=0
+[04/12] PASS | focal_slit_strip1         | s01_m00_h31_q202       | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.000000000000,0.001171875000]x[1.187695312500,1.191796875000] ok=1 cells=16 slabs=66932 max_depth=4 max_kt=4000.000000000 hard_kr=4000.113433006(hex=40af403a13e418bc) hard_kt=4000.000000000(hex=40af400000000000) nfail=0
+[05/12] PASS | lowest_slack_global       | s02_m03_h06_q20003     | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.037890625000,0.038281250000]x[1.785771484375,1.788574218750] ok=1 cells=8 slabs=90590 max_depth=3 max_kt=9200.000000000 hard_kr=9200.000005968(hex=40c1f80000320f85) hard_kt=9200.000000000(hex=40c1f80000000000) nfail=0
+[06/12] PASS | highest_internal_depth    | s06_m01_h04_q02        | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.166666666667,0.170833333333]x[1.565234375000,1.586718750000] ok=1 cells=44 slabs=90199 max_depth=8 max_kt=3120.000000000 hard_kr=2920.071582607(hex=40a6d024a679b95d) hard_kt=2920.000000000(hex=40a6d00000000000) nfail=0
+[07/12] PASS | strip4_hardest            | s04_m00_h07_q32133     | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.083984375000,0.084375000000]x[1.886328125000,1.889062500000] ok=1 cells=4 slabs=58775 max_depth=2 max_kt=10160.000000000 hard_kr=10160.070425617(hex=40c3d80903b4e524) hard_kt=10160.000000000(hex=40c3d80000000000) nfail=0
+[08/12] PASS | strip6_hardest            | s06_m01_h12_q2         | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.166666666667,0.175000000000]x[2.274218750000,2.317187500000] ok=1 cells=26 slabs=149287 max_depth=5 max_kt=5040.000000000 hard_kr=5040.008341786(hex=40b3b00222aff12e) hard_kt=5040.000000000(hex=40b3b00000000000) nfail=0
+[09/12] PASS | strip8_hardest            | s08_m02_h11_q23        | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.287500000000,0.291666666667]x[2.099609375000,2.118750000000] ok=1 cells=10 slabs=86150 max_depth=4 max_kt=6320.000000000 hard_kr=6320.047057052(hex=40b8b00c0bee553b) hard_kt=6320.000000000(hex=40b8b00000000000) nfail=0
+[10/12] PASS | strip9_hardest            | s09_m03_h18_q0         | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.387500000000,0.393750000000]x[1.898000000000,1.944500000000] ok=1 cells=18 slabs=119804 max_depth=5 max_kt=5120.000000000 hard_kr=5080.056664429(hex=40b3d80e818f5bee) hard_kt=5080.000000000(hex=40b3d80000000000) nfail=0
+[11/12] PASS | strip10_hardest           | s10_m05_h15_q0         | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.487500000000,0.493750000000]x[1.663093750000,1.708296875000] ok=1 cells=27 slabs=139946 max_depth=5 max_kt=5080.000000000 hard_kr=4880.045707978(hex=40b3100bb3849f5d) hard_kt=4880.000000000(hex=40b3100000000000) nfail=0
+[12/12] PASS | strip13_hardest           | s13_m00_h07            | O0==O2:True rc_O0=0 rc_O2=0
+    CELL sid=13 im= 0 ih= 7 [0.650000000000,0.666666666667]x[1.952562500000,2.024500000000] area=0.001198958333 ok=1 cells=8 slabs=53275 max_depth=3 max_kt=4360.000 nfail=0
+      HARDEST sid=13 [0.650000000000,0.666666666667]x[1.952562500000,1.961554687500] d=3 slabs=4612 kr=4233.127395131 kt=4233.013424468
+      DEEPEST sid=13 [0.650000000000,0.666666666667]x[1.952562500000,1.961554687500] d=3 slabs=4612 kr=4233.127395131 kt=4233.013424468
+
+SPOT-CHECK VERDICT: PASS (12/12 boxes, -O0 == -O2 byte-identical, nfail = 0)

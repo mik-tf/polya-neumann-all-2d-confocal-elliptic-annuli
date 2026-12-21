@@ -1,0 +1,30 @@
+STAGE 2 ZERO-LIBM OUTWARD-ROUNDED C99 CERTIFICATE
+CORE CONSTANTS: PI=[3.141592653589793, 3.141592653589794] E_ANG=4.175010606 VAALER_2C3=0.250241911 VAALER_2QMAX=0.922761479
+
+=== FRONT A: GLOBAL ALL-MU1, ALL-K LIFTED THIN-TO-MEDIUM SEAL ===
+  MU1 [0.00, 0.15]  : h_thin >= 0.150499999 | strips=38 cells=1608 slabs=342407
+  MU1 [0.15, 0.35]  : h_thin >= 0.164999999 | strips=20 cells= 963 slabs=184296
+  MU1 [0.35, 0.50]  : h_thin >= 0.224999999 | strips= 7 cells= 398 slabs= 62964
+  MU1 [0.50, 0.75]  : h_thin >= 0.294999999 | strips= 7 cells= 488 slabs= 81209
+  MU1 [0.75, 1.00]  : h_thin >= 0.379999999 | strips= 7 cells= 411 slabs= 71192
+  MU1 [1.00, 1.50]  : h_thin >= 0.444999999 | strips= 7 cells= 414 slabs= 67146
+  MU1 [1.50, 2.40]  : h_thin >= 0.564999999 | strips= 7 cells= 493 slabs= 61785
+  MU1 [2.40, +inf)  : h_thin >= 0.649999999 | strips= 5 cells= 386 slabs= 43963
+FRONT A SUMMARY: strips=98 cells=5161 slabs=914962 | h_thin_global = 0.150499999
+
+=== FRONT B: UNCONDITIONAL ALL-K OUTER & THICK-RING CURVE MU1 >= M_out(h) ===
+  H [0.64, 1.00] : M_out = 2.40 | ok=1 | cells= 16 slabs=  6715
+  H [1.00, 1.50] : M_out = 2.40 | ok=1 | cells= 32 slabs= 18579
+  H [1.50, 2.00] : M_out = 2.40 | ok=1 | cells= 32 slabs= 46925
+  H [2.00, 2.30] : M_out = 2.40 | ok=1 | cells= 16 slabs= 53893
+  H [2.30, 2.60] : M_out = 2.40 | ok=1 | cells= 16 slabs= 88796
+  H [2.60, 2.95] : M_out = 2.30 | ok=1 | cells= 13 slabs=116857
+  H [2.95, 3.30] : M_out = 2.30 | ok=1 | cells=  6 slabs= 44574
+  H [3.30, 4.10] : M_out = 1.90 | ok=1 | cells=  5 slabs= 40658
+  H [4.10, 4.80] : M_out = 1.35 | ok=1 | cells=  2 slabs= 19466
+  H [4.80, 5.55] : M_out = 0.55 | ok=1 | cells=  2 slabs= 24785
+  H [5.55, 6.20] : M_out = 0.00 | ok=1 | cells=  1 slabs= 11277
+  H [6.20, +inf) : M_out = 0.00 | ok=1 | cells=  1 slabs=  6902
+FRONT B SUMMARY: bands=12 cells=142 slabs=479427 | ALL_H_CLOSED_ABOVE_MU1 = 2.40 | ALL_MU1_CLOSED_ABOVE_H = 5.55
+
+OVERALL VERDICT: PASS | NFAIL = 0

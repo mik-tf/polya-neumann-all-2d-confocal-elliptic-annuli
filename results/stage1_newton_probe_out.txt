@@ -1,0 +1,78 @@
+# Stage 1 Newton Probe: Neumann Polya on 2D Confocal Elliptic Annuli (k in [0, 80])
+# Wall time: 676.60 s on 8 OpenMP threads
+# Columns: mu1 | h | exact_eigs | k_exact_cap | grid_pts | viol | min_norm_margin | argmin_k | N_left | W_at | min_raw_diff | k1
+ANN  mu1=0.00 h=0.01 | eigs=  102 kcap= 80.00 grid=  1 | viol=0 | min_margin=+1.364570 @ k=  1.1472 (N=1, W=0.0033) | min_raw=+0.996710 @ k=1.1472 | k1=1.14716
+ANN  mu1=0.00 h=0.05 | eigs=  134 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.748588 @ k= 63.0921 (N=80, W=49.8407) | min_raw=+0.983540 @ k=1.1466 | k1=1.14656
+ANN  mu1=0.00 h=0.10 | eigs=  215 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.735297 @ k= 31.5621 (N=40, W=25.0706) | min_raw=+0.967023 @ k=1.1447 | k1=1.14470
+ANN  mu1=0.00 h=0.25 | eigs=  471 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.711856 @ k= 12.9054 (N=17, W=10.8486) | min_raw=+0.916567 @ k=1.1318 | k1=1.13176
+ANN  mu1=0.00 h=0.50 | eigs= 1004 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.600655 @ k=  6.4517 (N=9, W=6.1147) | min_raw=+0.826497 @ k=1.0868 | k1=1.08678
+ANN  mu1=0.00 h=1.00 | eigs= 1560 kcap= 57.52 grid=250 | viol=0 | min_margin=+0.332915 @ k=  2.9737 (N=5, W=4.0090) | min_raw=+0.614309 @ k=0.9224 | k1=0.92236
+ANN  mu1=0.00 h=2.00 | eigs= 1548 kcap= 20.97 grid=250 | viol=0 | min_margin=+0.250769 @ k=  0.4676 (N=1, W=0.7460) | min_raw=+0.253979 @ k=0.4676 | k1=0.46765
+ANN  mu1=0.00 h=4.00 | eigs= 1542 kcap=  2.84 grid=250 | viol=0 | min_margin=+0.164052 @ k=  0.0674 (N=1, W=0.8456) | min_raw=+0.154376 @ k=0.0674 | k1=0.06737
+ANN  mu1=0.05 h=0.01 | eigs=  103 kcap= 80.00 grid=  1 | viol=0 | min_margin=+1.357553 @ k=  1.1449 (N=1, W=0.0033) | min_raw=+0.996703 @ k=1.1449 | k1=1.14492
+ANN  mu1=0.05 h=0.05 | eigs=  135 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.750592 @ k= 63.1421 (N=81, W=50.4193) | min_raw=+0.983483 @ k=1.1428 | k1=1.14285
+ANN  mu1=0.05 h=0.10 | eigs=  218 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.738195 @ k= 31.7331 (N=41, W=25.7227) | min_raw=+0.966852 @ k=1.1391 | k1=1.13915
+ANN  mu1=0.05 h=0.25 | eigs=  485 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.685391 @ k= 12.8069 (N=17, W=10.9991) | min_raw=+0.915745 @ k=1.1209 | k1=1.12089
+ANN  mu1=0.05 h=0.50 | eigs= 1050 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.563958 @ k=  6.3629 (N=9, W=6.2525) | min_raw=+0.823824 @ k=1.0681 | k1=1.06807
+ANN  mu1=0.05 h=1.00 | eigs= 1557 kcap= 55.32 grid=250 | viol=0 | min_margin=+0.352231 @ k=  2.8427 (N=5, W=3.9613) | min_raw=+0.608253 @ k=0.8939 | k1=0.89395
+ANN  mu1=0.05 h=2.00 | eigs= 1543 kcap= 19.98 grid=250 | viol=0 | min_margin=+0.249991 @ k=  0.4461 (N=1, W=0.7477) | min_raw=+0.252286 @ k=0.4461 | k1=0.44607
+ANN  mu1=0.05 h=4.00 | eigs= 1542 kcap=  2.70 grid=250 | viol=0 | min_margin=+0.164192 @ k=  0.0641 (N=1, W=0.8456) | min_raw=+0.154363 @ k=0.0641 | k1=0.06409
+ANN  mu1=0.20 h=0.01 | eigs=  109 kcap= 80.00 grid=  1 | viol=0 | min_margin=+1.305853 @ k=  1.1166 (N=1, W=0.0034) | min_raw=+0.996617 @ k=1.1166 | k1=1.11664
+ANN  mu1=0.20 h=0.05 | eigs=  149 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.758894 @ k= 61.7398 (N=85, W=52.5757) | min_raw=+0.982992 @ k=1.1104 | k1=1.11044
+ANN  mu1=0.20 h=0.10 | eigs=  239 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.736181 @ k= 30.9091 (N=43, W=26.9775) | min_raw=+0.965726 @ k=1.1017 | k1=1.10171
+ANN  mu1=0.20 h=0.25 | eigs=  553 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.651015 @ k= 12.0271 (N=17, W=11.1339) | min_raw=+0.911974 @ k=1.0694 | k1=1.06941
+ANN  mu1=0.20 h=0.50 | eigs= 1261 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.515955 @ k=  5.8651 (N=9, W=6.4221) | min_raw=+0.814214 @ k=0.9976 | k1=0.99757
+ANN  mu1=0.20 h=1.00 | eigs= 1558 kcap= 48.72 grid=250 | viol=0 | min_margin=+0.395369 @ k=  2.4699 (N=5, W=3.8550) | min_raw=+0.590500 @ k=0.8050 | k1=0.80499
+ANN  mu1=0.20 h=2.00 | eigs= 1543 kcap= 17.25 grid=250 | viol=0 | min_margin=+0.246506 @ k=  0.3865 (N=1, W=0.7526) | min_raw=+0.247421 @ k=0.3865 | k1=0.38648
+ANN  mu1=0.20 h=4.00 | eigs= 1542 kcap=  2.32 grid=250 | viol=0 | min_margin=+0.164422 @ k=  0.0552 (N=1, W=0.8457) | min_raw=+0.154309 @ k=0.0552 | k1=0.05517
+ANN  mu1=0.50 h=0.01 | eigs=  137 kcap= 80.00 grid=  1 | viol=0 | min_margin=+1.183607 @ k=  0.9830 (N=1, W=0.0038) | min_raw=+0.996243 @ k=0.9830 | k1=0.98305
+ANN  mu1=0.50 h=0.05 | eigs=  201 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.712110 @ k= 55.0679 (N=95, W=60.8187) | min_raw=+0.981069 @ k=0.9716 | k1=0.97157
+ANN  mu1=0.50 h=0.10 | eigs=  334 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.698668 @ k= 26.8994 (N=47, W=30.2328) | min_raw=+0.961759 @ k=0.9567 | k1=0.95669
+ANN  mu1=0.50 h=0.25 | eigs=  845 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.616247 @ k= 10.3788 (N=19, W=12.8465) | min_raw=+0.901474 @ k=0.9089 | k1=0.90893
+ANN  mu1=0.50 h=0.50 | eigs= 1582 kcap= 69.96 grid=250 | viol=0 | min_margin=+0.537569 @ k=  5.0970 (N=11, W=7.9615) | min_raw=+0.793307 @ k=0.8213 | k1=0.82126
+ANN  mu1=0.50 h=1.00 | eigs= 1555 kcap= 36.84 grid=250 | viol=0 | min_margin=+0.437331 @ k=  1.8427 (N=5, W=3.7531) | min_raw=+0.560984 @ k=0.6302 | k1=0.63022
+ANN  mu1=0.50 h=2.00 | eigs= 1547 kcap= 12.82 grid=250 | viol=0 | min_margin=+0.239136 @ k=  0.2886 (N=1, W=0.7604) | min_raw=+0.239622 @ k=0.2886 | k1=0.28861
+ANN  mu1=0.50 h=4.00 | eigs= 1542 kcap=  1.72 grid=250 | viol=0 | min_margin=+0.164521 @ k=  0.0409 (N=1, W=0.8458) | min_raw=+0.154194 @ k=0.0409 | k1=0.04087
+ANN  mu1=1.00 h=0.01 | eigs=  219 kcap= 80.00 grid=  1 | viol=0 | min_margin=+1.064650 @ k=  0.6815 (N=1, W=0.0044) | min_raw=+0.995589 @ k=0.6815 | k1=0.68153
+ANN  mu1=1.00 h=0.05 | eigs=  410 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.571677 @ k= 39.9983 (N=111, W=78.9925) | min_raw=+0.977843 @ k=0.6699 | k1=0.66988
+ANN  mu1=1.00 h=0.10 | eigs=  778 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.557893 @ k= 19.4825 (N=55, W=39.3916) | min_raw=+0.955438 @ k=0.6553 | k1=0.65527
+ANN  mu1=1.00 h=0.25 | eigs= 1610 kcap= 70.37 grid=250 | viol=0 | min_margin=+0.492553 @ k=  7.5395 (N=23, W=17.2189) | min_raw=+0.886823 @ k=0.6112 | k1=0.61125
+ANN  mu1=1.00 h=0.50 | eigs= 1574 kcap= 43.33 grid=250 | viol=0 | min_margin=+0.431060 @ k=  3.2558 (N=11, W=8.4684) | min_raw=+0.768681 @ k=0.5381 | k1=0.53810
+ANN  mu1=1.00 h=1.00 | eigs= 1558 kcap= 22.52 grid=250 | viol=0 | min_margin=+0.393611 @ k=  1.3792 (N=7, W=5.6265) | min_raw=+0.532780 @ k=0.3974 | k1=0.39744
+ANN  mu1=1.00 h=2.00 | eigs= 1546 kcap=  7.78 grid=250 | viol=0 | min_margin=+0.231400 @ k=  0.1761 (N=1, W=0.7676) | min_raw=+0.232399 @ k=0.1761 | k1=0.17607
+ANN  mu1=1.00 h=4.00 | eigs= 1542 kcap=  1.04 grid=250 | viol=0 | min_margin=+0.164462 @ k=  0.0248 (N=1, W=0.8459) | min_raw=+0.154071 @ k=0.0248 | k1=0.02479
+ANN  mu1=2.00 h=0.01 | eigs=  595 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.511438 @ k= 79.9798 (N=593, W=441.1045) | min_raw=+0.995089 @ k=0.2669 | k1=0.26686
+ANN  mu1=2.00 h=0.05 | eigs= 1698 kcap= 64.64 grid=250 | viol=0 | min_margin=+0.439409 @ k= 16.3357 (N=123, W=95.7986) | min_raw=+0.975429 @ k=0.2616 | k1=0.26162
+ANN  mu1=2.00 h=0.10 | eigs= 1684 kcap= 44.55 grid=250 | viol=0 | min_margin=+0.422945 @ k=  7.9617 (N=61, W=47.9041) | min_raw=+0.950815 @ k=0.2551 | k1=0.25511
+ANN  mu1=2.00 h=0.25 | eigs= 1607 kcap= 26.03 grid=250 | viol=0 | min_margin=+0.420634 @ k=  2.9832 (N=25, W=19.7052) | min_raw=+0.876758 @ k=0.2359 | k1=0.23593
+ANN  mu1=2.00 h=0.50 | eigs= 1583 kcap= 15.99 grid=250 | viol=0 | min_margin=+0.427487 @ k=  1.3212 (N=13, W=10.2364) | min_raw=+0.753127 @ k=0.2052 | k1=0.20518
+ANN  mu1=2.00 h=1.00 | eigs= 1559 kcap=  8.29 grid=250 | viol=0 | min_margin=+0.365151 @ k=  0.5120 (N=7, W=5.7158) | min_raw=+0.516752 @ k=0.1489 | k1=0.14888
+ANN  mu1=2.00 h=2.00 | eigs= 1548 kcap=  2.86 grid=250 | viol=0 | min_margin=+0.226850 @ k=  0.0650 (N=1, W=0.7717) | min_raw=+0.228345 @ k=0.0650 | k1=0.06495
+ANN  mu1=2.00 h=4.00 | eigs= 1541 kcap=  0.38 grid=160 | viol=0 | min_margin=+0.164389 @ k=  0.0091 (N=1, W=0.8460) | min_raw=+0.153998 @ k=0.0091 | k1=0.00912
+ANN  mu1=4.00 h=0.01 | eigs= 1992 kcap= 19.96 grid=250 | viol=0 | min_margin=+0.426872 @ k= 11.4446 (N=627, W=492.9638) | min_raw=+0.995002 @ k=0.0364 | k1=0.03644
+ANN  mu1=4.00 h=0.05 | eigs= 1698 kcap=  8.75 grid=250 | viol=0 | min_margin=+0.418200 @ k=  2.2446 (N=125, W=98.7181) | min_raw=+0.975008 @ k=0.0357 | k1=0.03571
+ANN  mu1=4.00 h=0.10 | eigs= 1684 kcap=  6.03 grid=250 | viol=0 | min_margin=+0.423161 @ k=  1.0776 (N=61, W=47.8974) | min_raw=+0.950015 @ k=0.0348 | k1=0.03481
+ANN  mu1=4.00 h=0.25 | eigs= 1607 kcap=  3.52 grid=250 | viol=0 | min_margin=+0.399980 @ k=  0.4061 (N=25, W=19.9356) | min_raw=+0.875048 @ k=0.0322 | k1=0.03215
+ANN  mu1=4.00 h=0.50 | eigs= 1583 kcap=  2.16 grid=250 | viol=0 | min_margin=+0.422906 @ k=  0.1790 (N=13, W=10.2625) | min_raw=+0.750552 @ k=0.0279 | k1=0.02791
+ANN  mu1=4.00 h=1.00 | eigs= 1559 kcap=  1.12 grid=250 | viol=0 | min_margin=+0.364594 @ k=  0.0693 (N=7, W=5.7176) | min_raw=+0.514182 @ k=0.0202 | k1=0.02020
+ANN  mu1=4.00 h=2.00 | eigs= 1548 kcap=  0.39 grid=160 | viol=0 | min_margin=+0.226113 @ k=  0.0088 (N=1, W=0.7723) | min_raw=+0.227697 @ k=0.0088 | k1=0.00879
+ANN  mu1=4.00 h=4.00 | eigs= 1541 kcap=  0.05 grid= 80 | viol=0 | min_margin=+0.164375 @ k=  0.0012 (N=1, W=0.8460) | min_raw=+0.153986 @ k=0.0012 | k1=0.00123
+
+# Summary across ALL 56 Confocal Annuli / Slit-Ellipse Geometries (mu1 in {0..4}, h in {0.01..4}):
+TOTAL_GEOMETRIES = 56
+TOTAL_EXACT_EIGENVALUES_CHECKED = 62170
+TOTAL_HIGH_K_GRID_EVALS = 7923
+TOTAL_VIOLATIONS = 0
+GLOBAL_MIN_NORM_MARGIN = +0.164051757 at (mu1=0.00, h=4.00, k=0.067371^-, N=1, W=0.845624)
+GLOBAL_MIN_RAW_DIFF    = +0.153985606 at (mu1=4.00, h=4.00, k=0.001234^-)
+
+# Bonus Reference: Unslit Filled Ellipse E_filled(h) (ce: M'(0)=0, se: M(0)=0, L = I(h)):
+FILL mu1=0.00 h=0.01 | eigs=   51 kcap= 80.00 grid=  1 | viol=0 | min_margin=+1.369957 @ k= 78.9226 | min_raw=+0.991102 @ k=1.8865 | k1=1.88651
+FILL mu1=0.00 h=0.05 | eigs=  107 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.726520 @ k= 31.7412 | min_raw=+0.955552 @ k=1.8841 | k1=1.88411
+FILL mu1=0.00 h=0.10 | eigs=  187 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.688969 @ k= 15.9754 | min_raw=+0.911364 @ k=1.8767 | k1=1.87667
+FILL mu1=0.00 h=0.25 | eigs=  445 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.594385 @ k=  6.3959 | min_raw=+0.782816 @ k=1.8260 | k1=1.82600
+FILL mu1=0.00 h=0.50 | eigs=  976 kcap= 80.00 grid=  1 | viol=0 | min_margin=+0.494752 @ k=  3.0412 | min_raw=+0.593671 @ k=1.6631 | k1=1.66314
+FILL mu1=0.00 h=1.00 | eigs= 1544 kcap= 57.52 grid=250 | viol=0 | min_margin=+0.416698 @ k=  1.2042 | min_raw=+0.342568 @ k=1.2042 | k1=1.20422
+FILL mu1=0.00 h=2.00 | eigs= 1540 kcap= 20.97 grid=250 | viol=0 | min_margin=+0.199476 @ k=  0.4901 | min_raw=+0.180611 @ k=0.4901 | k1=0.49010
+FILL mu1=0.00 h=4.00 | eigs= 1541 kcap=  2.84 grid=250 | viol=0 | min_margin=+0.166284 @ k=  0.0674 | min_raw=+0.153033 @ k=0.0674 | k1=0.06742
+FILLED_ELLIPSE_VIOLATIONS = 0

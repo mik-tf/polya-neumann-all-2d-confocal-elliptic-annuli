@@ -1,0 +1,675 @@
+---
+title: "Neumann Pólya's Conjecture for All Two-Dimensional Confocal Elliptic Annuli"
+description: "All-frequency proof of Neumann Pólya's conjecture for every two-dimensional confocal elliptic annulus, including the focal-slit ellipse with an insulated crack. The proof uses zero-libm outward-rounded C99 interval certificates; a standalone Lean 4 package checks the glue and finite arithmetic, and its master theorem is conditional on typed hypotheses."
+author: "Michaël Perreault"
+date: "2026-12-21"
+format: "article"
+mainfont: "Latin Modern Roman"
+mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
+sansfont: "Latin Modern Sans"
+monofont: "Latin Modern Mono"
+greekfont: "cmunrm.otf"
+greekfontoptions: "BoldFont=cmunbx.otf,ItalicFont=cmunti.otf,BoldItalicFont=cmunbi.otf"
+toc: false
+header_footer_policy: "all"
+footer: "© 2026 Michaël Perreault · CC BY 4.0"
+pageof: true
+date_footer: "YYYY-MM-DD"
+header_title: "Neumann Pólya for all confocal elliptic annuli"
+---
+
+Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
+
+**Abstract.** Let $\Omega(\mu_1, \mu_1 + h)$ be the region between two confocal ellipses with foci $(\pm 1, 0)$, where $\mu_1 \ge 0$ is the inner elliptic radius and $h > 0$ the radial width. For $\mu_1 = 0$ the inner ellipse degenerates to the focal segment $[-1,1] \times \{0\}$, and $\Omega(0, h)$ is the full ellipse with an insulated crack along that segment. We prove, for every $(\mu_1, h) \in [0, \infty) \times (0, \infty)$ and every $k \ge 0$, Neumann Pólya's inequality
+$$N_N(\Omega; k) \;\ge\; \frac{|\Omega|}{4\pi}\, k^2,$$
+where $N_N(\Omega; k)$ counts the Neumann eigenvalues of $-\Delta$ not exceeding $k^2$, the zero mode included. The proof splits the parameter half-plane into five stages. Stage 1 closes thin rings by exact Prüfer-angle counting. Stages 2 to 5 cover the rest with outward-rounded, zero-`libm` interval certificates written in C99. Stage 5 certifies $4{,}345{,}116{,}346$ frequency slabs in $491.5$ core-hours, with no failure. A standalone Lean 4 package of 63 theorems, with no Mathlib, formalizes the geometric identities, the separated Neumann count, the focal-slit continuity and the exact seam cover. Its master theorem is conditional on the calculus facts and on the per-box certificate bounds, which enter as typed hypotheses.
+
+**Keywords.** Pólya's conjecture; Neumann Laplacian; free membrane; Weyl law; confocal elliptic annuli; focal slit; Mathieu functions; Prüfer angle; interval arithmetic; Lean 4.
+
+*Version 1.0, 2026-12-21. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
+
+# Introduction and Main Results {#sec.intro}
+
+A free membrane (a drum whose edge is not clamped) vibrates at the Neumann eigenfrequencies of a bounded planar domain $\Omega$. Let $0 = \lambda_0 < \lambda_1 \le \lambda_2 \le \cdots$ be the Neumann eigenvalues of $-\Delta$ on $\Omega$, repeated with multiplicity, and let
+$$N_N(\Omega; k) := \#\{ j \ge 0 : \lambda_j \le k^2 \}.$$
+Weyl's law [Wey12] gives $N_N(\Omega; k) = \frac{|\Omega|}{4\pi} k^2 + \frac{|\partial\Omega|}{4\pi} k + o(k)$ for a nice domain, where the second term is the perimeter correction with the Neumann sign. Pólya [Pol54, Pol61] conjectured that the leading term is a lower bound for the Neumann counting function of every bounded Euclidean domain,
+$$N_N(\Omega; k) \;\ge\; \frac{|\Omega|}{4\pi}\, k^2 \qquad (k \ge 0). \tag{1.1}$$
+Pólya proved the Dirichlet inequality for tiling domains and the Neumann inequality for domains that tile the plane periodically [Pol61]; Kellner removed the periodicity condition in the Neumann case [Kel66]. Laptev [Lap97] extended it to Cartesian products of such domains. For Euclidean balls it is the theorem of Filonov, Levitin, Polterovich and Sher [FLPS23]. The Szegő-Weinberger inequality [Sze54, Wei56] gives the lowest nonzero eigenvalue the sharp bound $\lambda_1 |\Omega| \le \pi (j'_{1,1})^2$, which settles (1.1) on $[0, \sqrt{\lambda_1}]$ for every domain.
+
+Doubly connected domains are not covered by those results. Our Dirichlet companions [Per26c, Per26d] treat the confocal elliptic annuli in the Dirichlet case. The Neumann case differs in a structural way: Neumann eigenvalues are not monotone under domain inclusion, so the Dirichlet comparison arguments are unavailable, and the focal slit $\mu_1 = 0$ carries a crack on which every mode must satisfy a Neumann condition on both faces.
+
+**Setting.** Confocal elliptic coordinates are $x = \cosh\mu \cos\nu$, $y = \sinh\mu \sin\nu$ with $\mu \ge 0$ and $\nu \in \mathbb{R}/2\pi\mathbb{Z}$. The level sets of $\mu$ are ellipses with foci $(\pm 1, 0)$ and the metric is $(\sinh^2\mu + \sin^2\nu)(d\mu^2 + d\nu^2)$. We write $\Omega(\mu_1, \mu_2)$ for the region $\mu_1 < \mu < \mu_2$, $\mu_2 = \mu_1 + h$. At $\mu_1 = 0$ this is the open ellipse $\{\mu < \mu_2\}$ with the segment $[-1, 1] \times \{0\}$ removed, a doubly connected domain whose boundary consists of the outer ellipse and the two faces of the slit. Its Neumann problem is the problem with natural (free) conditions on all of that boundary, the two faces of the slit included.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig_geometry.pdf}
+\caption{Three confocal elliptic annuli with foci at $(\pm 1, 0)$. Panel (a) shows $\Omega(0.5, 1.2)$, panel (b) the focal-slit ellipse $\Omega(0, 1.2)$, whose inner boundary is the segment between the foci, and panel (c) a thin ring of width $h = 0.15$.}
+\label{fig:geometry}
+\end{figure}
+```
+
+<!-- audio-description
+Three panels. Each shows a filled elliptic ring around two focal points. The middle ring has a straight slit between the foci in place of a hole, and the right ring is thin.
+-->
+
+Figure 1 shows the shapes covered by the theorem, from a thick ring to the slit and to a thin ring. The statement follows.
+
+```{=latex}
+\begin{theorem}[Neumann Pólya for all confocal elliptic annuli]\label{thm:main}
+```
+
+*For every $\mu_1 \in [0, \infty)$, every $h \in (0, \infty)$ and every $k \ge 0$, the confocal elliptic annulus $\Omega = \Omega(\mu_1, \mu_1 + h)$, including the focal-slit ellipse $\Omega(0, h)$ at $\mu_1 = 0$, satisfies*
+$$N_N(\Omega; k) \;\ge\; \frac{|\Omega|}{4\pi}\, k^2, \qquad |\Omega| = \frac{\pi}{2}\bigl(\sinh 2\mu_2 - \sinh 2\mu_1\bigr).$$
+
+```{=latex}
+\end{theorem}
+```
+
+<!-- statement
+id: thm-1
+label: PROVED
+certificate: results/stage1_thin_ring_cert_O0.txt, results/stage2_hthin_and_outer_cert_O0.txt, results/stage3_compact_core_cert_O0.txt, results/stage4_compact_core_cert_O0.txt, results/stage5_strip_summary.txt, results/stage5_spotcheck_O0_eq_O2.txt
+-->
+
+The inequality is strict at every sampled $k > 0$ for each of the $56$ shapes of the numerical exploration of Section 2.4. The theorem as proved here is the non-strict inequality (1.1). Write $\mathcal W(k) = |\Omega| k^2/(4\pi)$ for the Weyl term and $\mathcal L$ for the perimeter of $\Omega$. The minimum of the perimeter-normalized margin $(N_N - \mathcal W)/(\mathcal L k/4\pi)$ over $56$ sampled shapes is $+0.164$, so the inequality leaves a sizeable fraction of the perimeter term in reserve.
+
+**Remark 1.1 (the slit).** At $\mu_1 = 0$ both faces of the crack contribute the same length $4$ to the perimeter (the value of $I(0)$ below), so $\mathcal L(0, h) = 4 + I(h) = \lim_{\mu_1 \to 0^+} \mathcal L(\mu_1, \mu_1 + h)$, where $I(\mu) = \int_0^{2\pi} \sqrt{\sinh^2\mu + \sin^2\nu}\, d\nu$. The area and the perimeter are continuous at $\mu_1 = 0$, which is why the Weyl bookkeeping is uniform across the slit. Section 2 shows that the slit problem separates in the same Mathieu form as every other annulus, with Neumann conditions $M'(0) = M'(h) = 0$ in all four Mathieu classes. The slit is therefore a member of the family, not a limit that needs a separate argument.
+
+## Five-Stage Partition of the Parameter Space {#sec.overview}
+
+The proof tiles the half-plane $(\mu_1, h) \in [0, \infty) \times (0, \infty)$ by five stages. Each later stage closes part of what the earlier stages leave open. Table 1 records the stages, the region each one closes, and the area $K_{\mathrm{rem}}$ of the compact set left open after it.
+
+| Stage | Region closed | Method | Cells | Slabs | $K_{\mathrm{rem}}$ after |
+|-----|------------------------|--------------------|----------|-------------|----------|
+| 1 | thin rings, $h \le 0.023999999$ for all $\mu_1$ (and $h \le 0.054499999$ on $\mu_1 \le 0.10$) | exact radial count, Prüfer angle, 116 $\mu_1$-boxes | 116 | n/a | n/a |
+| 2 | thin band $h \le 0.150499999$, and outer bands $\mu_1 \ge M_{\mathrm{out}}(h)$ up to $h = 5.55$ | quarter-circle left-sum, Vaaler tail, outer monotonicity | 5161 + 142 | 914,962 + 479,427 | 9.738425 |
+| 3 | right wall $\mu_1 \ge 1.20$, top wall $h \ge 5.05$, upper staircase, lower lift | compact-core engine with Riccati turning points | 3205 | 7,481,482 | 4.054925 |
+| 4 | right wall $\mu_1 \ge 0.75$, top wall $h \ge 4.07$, deeper staircase and lift | Airy first-zero turning point, Vaaler-15 tail | 3200 | 7,204,904 | 2.215200 |
+| 5 | the nine strips of Table 15 left in the compact core $[0, 0.75] \times [0.150, 4.070]$ | Airy-Prüfer angular band, adaptive quadtree | 816,790 | 4,345,116,346 | 0 |
+
+: Five-stage partition of the parameter half-plane. Cells and slabs are taken from the certificate logs. The values of $K_{\mathrm{rem}}$ are the exact areas recorded in `lean/PolyaNeumannConfocal2D/Manifest.lean` (kernel-checked arithmetic: $9.738425 - 4.054925 = 5.683500$, and $2.215200$ for the open core after Stage 4). In Stage 2 the two numbers are the thin-band cells and the outer-band cells. A slab is one step of the march in outer frequency $k_o$ on which the certificate advances its interval state.
+
+Stage 1 and Stage 2 settle the thin strip and the outer region. Stages 3 and 4 push the walls inward and build staircases. Stage 5 closes the last compact core with $13$ overlapping strips whose total area $2.215875$ strictly exceeds the $2.215200$ left by Stage 4. Figure \ref{fig:atlas} shows the resulting atlas of the half-plane.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig_atlas.pdf}
+\caption{Atlas of the $(\mu_1, h)$ half-plane. Panel (a) shows the whole region, panel (b) magnifies the compact core with its numbered Stage 5 strips. Adjacent closed regions overlap or share their seam, so the closed certified sets cover the half-plane.}
+\label{fig:atlas}
+\end{figure}
+```
+
+<!-- audio-description
+Two panels. The left panel shows the half-plane of inner elliptic radius against width, tiled by colored regions for the five stages. The right panel enlarges a small compact core near the origin, covered by thirteen numbered overlapping strips.
+-->
+
+**Scope and Verification Architecture.** The result rests on three layers, each with a different kind of trust.
+
+1. **Analytic layer (Section 2 and the stage sections that state the bounds).** Separation of variables, the exact one-dimensional Neumann counting lemma, the monotonicity facts and the analytic lower bounds that every certificate relies on.
+2. **Certificate layer.** Five self-contained C99 programs evaluate those bounds in outward-rounded double precision with no `libm`, no fused multiply-add; where they are run at both `-O0` and `-O2` (Stage 1 and the Stage 5 core), the outputs are byte-identical. Their logs are shipped with a SHA-256 digest list, `results/SHA256SUMS.txt`, that the reader can check.
+3. **Lean layer (Section 9.2).** A standalone Lean 4 package formalizes the geometric identities, the separated count, the slit continuity and the seam cover.
+
+The analytic layer fixes what the certificates must verify. The certificates do the finite computations that cannot be done by hand. The Lean package checks the glue that turns local statements into the global theorem, conditional on the calculus facts and on the per-box certificate bounds, which it takes as typed hypotheses.
+
+# Separation of Variables and Neumann Counting {#sec.sep}
+
+The Dirichlet integral is conformally invariant, so the Neumann form domain of $\Omega(\mu_1, \mu_2)$ is $H^1\bigl((\mu_1, \mu_2) \times \mathbb{R}/2\pi\mathbb{Z}\bigr)$ with the weighted $L^2$ norm $\int (\sinh^2\mu + \sin^2\nu)\, |u|^2$. Using $\sinh^2\mu + \sin^2\nu = \tfrac12(\cosh 2\mu - \cos 2\nu)$ and the parameter $q = k^2/4$, the eigenvalue problem $-\Delta u = k^2 u$ separates as $u = M(\mu)\Phi(\nu)$ with
+$$-\Phi'' + 2q \cos 2\nu\, \Phi = \alpha_m(q)\, \Phi, \qquad -M'' + \bigl(\alpha - 2q\cosh 2\mu\bigr) M = \sigma\, M, \quad M'(\mu_1) = M'(\mu_2) = 0. \tag{2.1}$$
+The angular operator is the periodic Mathieu operator [DLMF28, McL47] with eigenvalues $\alpha_0(q) < \alpha_1(q) \le \alpha_2(q) \le \cdots$. For each angular eigenvalue $\alpha_m$ the radial Neumann problem has eigenvalues $\sigma_{m,0}(q) < \sigma_{m,1}(q) < \cdots$. The classes $ce_{2r}$, $ce_{2r+1}$, $se_{2r+1}$, $se_{2r+2}$ are all handled by the same radial problem. For fixed $q$ the periodic Mathieu functions form a complete orthogonal system in $L^2(\mathbb{R}/2\pi\mathbb{Z})$ [DLMF28, §28.11; McL47], so expanding an eigenfunction in this system shows that every Neumann eigenfunction is a finite sum of separated products $M\Phi$ with the same $q$.
+
+**Lemma 2.1 (Hellmann-Feynman monotonicity).** *Each $\sigma_{m,n}(q)$ is strictly decreasing in $q$, with*
+$$\frac{d\sigma_{m,n}}{dq} = -2 \iint (\cosh 2\mu - \cos 2\nu)\, M^2 \Phi^2 \, d\mu\, d\nu \;<\; 0,$$
+*and $\sigma_{0,0}(0) = 0$, $\sigma_{m,n}(0) = m^2 + (n\pi/h)^2 > 0$ otherwise. Consequently the Neumann eigenvalue $\lambda_{m,n}$ of $-\Delta$ satisfies $\lambda_{m,n} \le k^2$ if and only if $\sigma_{m,n}(k^2/4) \le 0$.*
+
+*Proof.* Normalize $\Phi$ in $L^2(\mathbb{R}/2\pi\mathbb{Z})$ and $M$ in $L^2(\mu_1, \mu_2)$, each separately. Differentiating (2.1) in $q$ gives $\alpha_m'(q) = 2\int \cos 2\nu\, \Phi^2$ and $\sigma_{m,n}'(q) = \alpha_m'(q) - 2\int \cosh 2\mu\, M^2 = -2\iint (\cosh 2\mu - \cos 2\nu)\, M^2 \Phi^2 < 0$, because $\cosh 2\mu - \cos 2\nu \ge \cosh 2\mu - 1 \ge 0$ with equality only at $\mu = 0$, $\nu = 0$, a null set. At $q = 0$ the problem decouples into $-\Phi'' = m^2 \Phi$ and the cosine modes $\cos(n\pi(\mu - \mu_1)/h)$. The equivalence follows because $\lambda = 4q$ is the unique $q$-value at which the eigenvalue crosses zero. $\square$
+
+**Lemma 2.2 (exact radial count by the Prüfer angle [Pru26]).** *Fix $q \ge 0$ and an angular eigenvalue $a = \alpha_m(q)$. Let $M$ solve $-M'' + (a - 2q\cosh 2\mu) M = 0$ with $M(\mu_1) = 1$, $M'(\mu_1) = 0$, and let $z$ be its number of interior zeros in $(\mu_1, \mu_2)$. Let $N_{\mathrm{rad}}$ be the number of radial Neumann eigenvalues $\sigma_{m,n}(q) \le 0$. If $a > 2q\cosh 2\mu_2$ then $N_{\mathrm{rad}} = 0$, except $N_{\mathrm{rad}} = 1$ at $q = a = 0$. Otherwise*
+$$N_{\mathrm{rad}} = \begin{cases} z + 1 & \text{if } M(\mu_2) = 0 \text{ or } M(\mu_2) M'(\mu_2) \le 0,\\ z & \text{if } M(\mu_2) M'(\mu_2) > 0.\end{cases}$$
+
+*Proof.* Write $M = \rho\cos\theta$, $M' = -\rho\sin\theta$ with $\theta(\mu_1) = 0$. Then
+$$\theta' = (2q\cosh 2\mu - a)\cos^2\theta + \sin^2\theta,$$
+so $\theta' = 1$ whenever $\theta \in \tfrac{\pi}{2} + \pi\mathbb{Z}$. The angle can therefore cross each half-integer multiple of $\pi$ only upward. The $n$-th radial eigenvalue satisfies $\sigma_n \le 0$ if and only if $\theta(\mu_2) \ge n\pi$, by Sturm oscillation applied to the shifted problem. Counting the values of $n \ge 0$ with $n\pi \le \theta(\mu_2)$ and sorting by where $\theta(\mu_2)$ falls relative to $\tfrac{\pi}{2} + \pi\mathbb{Z}$ gives the three cases. $\square$
+
+Lemma 2.2 is the exact finite-dimensional engine of Stage 1. The later stages replace it by certified lower bounds on $N_{\mathrm{rad}}$, which is all that (1.1) needs, because $N_N(\Omega; k) = \sum_m N_{\mathrm{rad}}(\alpha_m(q), q)$.
+
+## Focal slit continuity {#sec.slit}
+
+At $\mu_1 = 0$ the domain $\Omega(0, h)$ is the ellipse $\{\mu < h\}$ with the crack $[-1, 1] \times \{0\}$ removed, and the coordinate $\mu = 0$ parametrizes the two faces of the crack by $\nu \in (0, \pi)$ and $\nu \in (\pi, 2\pi)$. The form domain is again $H^1((0, h) \times \mathbb{R}/2\pi\mathbb{Z})$ with the same weight, because the crack imposes no continuity across itself. The weak form of the Neumann problem therefore has natural conditions $\partial_\mu u = 0$ on $\mu = 0$ and $\mu = h$ in all four Mathieu classes, which gives $M'(0) = M'(h) = 0$.
+
+**Proposition 2.3 (slit comparison).** *The slit annulus has $N_N(\Omega(0, h); k) \ge N_N(E(h); k)$, where $E(h) = \{\mu < h\}$ is the filled ellipse, for every $k \ge 0$. Moreover $|\Omega(0, h)| = |E(h)|$ and $\mathcal L(0, h) = 4 + I(h)$.*
+
+*Proof.* The filled ellipse is the same separated problem with the extra condition $M(0) = 0$ in the two $se$ classes, so its form domain is a closed subspace of the slit form domain. The min-max principle gives $\lambda_j(\Omega(0, h)) \le \lambda_j(E(h))$ for every $j$. The area of a segment is zero, and the perimeter contribution of the crack is its two faces, each of length $I(0) = 4$ in the perimeter integral. $\square$
+
+Proposition 2.3 shows that the slit is not an extra case for the counting argument: any lower bound for the filled ellipse transfers to the slit, and the slit adds the two crack faces to the perimeter.
+
+## Universal first-eigenvalue closure {#sec.weinberger}
+
+By Weinberger [Wei56], every bounded planar domain with discrete Neumann spectrum satisfies $\lambda_1 |\Omega| \le \pi (j'_{1,1})^2$ with $j'_{1,1} = 1.84118378\ldots$, with no connectivity assumption. The proof uses only test functions in $H^1(\Omega)$ and the area, so it applies to the slit domain $\Omega(0, h)$, whose Neumann form domain is the one fixed at the start of Section 2 and whose spectrum is discrete there. For $0 \le k < k_1 = \sqrt{\lambda_1}$ we have $N_N = 1$ and
+$$\mathcal W(k) := \frac{|\Omega|}{4\pi}k^2 < \frac{|\Omega|\lambda_1}{4\pi} \le \frac{(j'_{1,1})^2}{4} \approx 0.8474894 < 1 .$$
+Hence (1.1) holds on $[0, k_1]$ for every confocal annulus, slit included, with a universal surplus $1 - (j'_{1,1})^2/4 = 0.1525106$. Every certificate below therefore starts at $k_1$.
+
+## Reductions that hold without domain monotonicity {#sec.reductions}
+
+Neumann eigenvalues are not monotone under inclusion, so two exact reductions replace it.
+
+**Lemma 2.4 (outer-radius monotonicity).** *For all $\mu_1 \ge 0$, all $k \ge 0$ and $\mu_2 \le \mu_2'$ we have $N_N(\Omega(\mu_1, \mu_2); k) \le N_N(\Omega(\mu_1, \mu_2'); k)$.*
+
+*Proof.* On every angular branch with $a \le 2q\cosh 2\mu_2$, the Prüfer angle of Lemma 2.2 satisfies $\partial_{\mu_2}\theta(\mu_2) = (2q\cosh 2\mu_2 - a)\cos^2\theta + \sin^2\theta \ge 0$. By Lemma 2.2 the count $N_{\mathrm{rad}}$ is therefore nondecreasing in $\mu_2$ on each branch, and branches with $a > 2q\cosh 2\mu_2$ contribute zero until they open. $\square$
+
+**Lemma 2.5 (radial affine quasi-isometry).** *Let $(\mu_1^*, h^*)$ be a reference shape. For any shape $(\mu_1, h)$ the affine map $\mu = \mu_1 + (h/h^*)(\mu^* - \mu_1^*)$ is a bijection of $H^1$ forms. By min-max, every Neumann eigenvalue satisfies*
+$$\lambda_j(\mu_1, \mu_1 + h) \le \Lambda_{\mathrm{box}}\, \lambda_j(\mu_1^*, \mu_1^* + h^*), \qquad \Lambda_{\mathrm{box}} = \frac{\max(h^*/h,\, h/h^*)}{(h/h^*)\,\inf \dfrac{\sinh^2\mu + \sin^2\nu}{\sinh^2\mu^* + \sin^2\nu^*}},$$
+*hence $N_N(\Omega(\mu_1, \mu_1 + h); k) \ge N_N(\Omega(\mu_1^*, \mu_1^* + h^*); k/\sqrt{\Lambda_{\mathrm{box}}})$. The map is valid at $\mu_1 = 0$.*
+
+*Proof.* The map is bi-Lipschitz on $[\mu_1, \mu_1 + h]$ and preserves the periodic factor, so it preserves $H^1$ and the Neumann condition. The Rayleigh quotient changes by at most the factor $\Lambda_{\mathrm{box}}$, and min-max applies to each eigenvalue. $\square$
+
+Lemma 2.5 reduces a finite window of frequencies on a whole parameter box to one certified count at the center of the box, against a slightly dilated Weyl curve. Lemma 2.4 transfers a bound at a smaller outer radius to a larger one, which is how the outer bands of Stage 2 and the right walls of Stages 3 and 4 are closed.
+
+## An exact numerical probe {#sec.probe}
+
+Before building the proof, we computed every exact Neumann eigenvalue up to $k = 80$ on a grid of $56$ shapes, $\mu_1 \in \{0, 0.05, 0.2, 0.5, 1, 2, 4\}$ and $h \in \{0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 4\}$, by the radial count of Lemma 2.2 with high-precision Mathieu characteristic values. Both $N_N(k) - \mathcal W(k)$ and the normalized margin $(N_N - \mathcal W)/(\mathcal L k/4\pi)$ decrease on each plateau of $N_N$, so the infimum over a plateau is the left limit $k \to k_j^-$ at an eigenfrequency. Phase A tests all $62{,}170$ exact eigenfrequencies up to $k_{\mathrm{cap}} = \min(80, \sqrt{8 \cdot 1500/S})$ with $S = \sinh 2\mu_2 - \sinh 2\mu_1$. Phase B tests $7{,}923$ exact two-dimensional counts on $k \in [k_{\mathrm{cap}}, 80]$. The arithmetic is 80-bit `long double` on $8$ threads, and the run takes $676.60$ s. There are $0$ violations. Table 2 lists the smallest normalized margin for each shape.
+
+| $\mu_1$ \\ $h$ | 0.01 | 0.05 | 0.10 | 0.25 | 0.50 | 1.00 | 2.00 | 4.00 |
+|---|---|---|---|---|---|---|---|---|
+| 0.00 | 1.364570 | 0.748588 | 0.735297 | 0.711856 | 0.600655 | 0.332915 | 0.250769 | 0.164052 |
+| 0.05 | 1.357553 | 0.750592 | 0.738195 | 0.685391 | 0.563958 | 0.352231 | 0.249991 | 0.164192 |
+| 0.20 | 1.305853 | 0.758894 | 0.736181 | 0.651015 | 0.515955 | 0.395369 | 0.246506 | 0.164422 |
+| 0.50 | 1.183607 | 0.712110 | 0.698668 | 0.616247 | 0.537569 | 0.437331 | 0.239136 | 0.164521 |
+| 1.00 | 1.064650 | 0.571677 | 0.557893 | 0.492553 | 0.431060 | 0.393611 | 0.231400 | 0.164462 |
+| 2.00 | 0.511438 | 0.439409 | 0.422945 | 0.420634 | 0.427487 | 0.365151 | 0.226850 | 0.164389 |
+| 4.00 | 0.426872 | 0.418200 | 0.423161 | 0.399980 | 0.422906 | 0.364594 | 0.226113 | 0.164375 |
+
+: Minimum perimeter-normalized margin $(N_N - \mathcal W)/(\mathcal L k/4\pi)$ over $k \in [0, 80]$ for the $56$ probed shapes. Rows are $\mu_1$ (the first row is the focal slit), columns are $h$. All entries are positive.
+
+The global minimum of the normalized margin is $+0.164051757$, attained at $(\mu_1, h) = (0, 4)$, $k = 0.067371^-$, where $N_N = 1$ and $\mathcal W = 0.845624$. The global minimum of the raw difference is $+0.153985606$ at $(\mu_1, h) = (4, 4)$, $k = 0.001234^-$. This agrees with the universal surplus $0.1525106$ of Section 2.2 up to the slight area deficit of the inner core. The same run on the $8$ filled ellipses $E(h)$ also gives $0$ violations, with minimum margin $+0.166284$ at $h = 4$. Figure \ref{fig:slack} summarizes the probe together with the shrinking residual area across the stages.
+
+```{=latex}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig_slack.pdf}
+\caption{(a) Residual area $K_{\mathrm{rem}}$ after Stages 2 to 5. (b) Minimum normalized margin from the exact probe against $h$, one curve per $\mu_1$; every curve stays above $0.16$. (c) Base-10 logarithm of the number of certified slabs in each Stage 5 strip.}
+\label{fig:slack}
+\end{figure}
+```
+
+<!-- audio-description
+Three panels. Panel a shows four bars for the open area after each stage, falling to zero. Panel b shows seven curves of the minimum normalized margin against width on a log axis, all clearly above zero. Panel c shows bars for the number of slabs certified in each of thirteen strips.
+-->
+
+The probe is numerical evidence and is not part of the proof. It shows that the inequality has room everywhere on the sampled grid, and it identifies the two places where the room is smallest: the first eigenfrequency, which Section 2.2 closes analytically, and the onset of the first transverse radial mode on thin rings. The certificates of the five stages are what turn this evidence into a theorem.
+
+# Stage 1: Thin Rings, Including the Slit {#sec.stage1}
+
+```{=latex}
+\begin{theorem}[Stage 1]
+```
+
+*For every $\mu_1 \in [0, \infty)$, every $0 < h \le 0.023999999$ and every $k \ge 0$, $\Omega(\mu_1, \mu_1 + h)$ satisfies (1.1). The regional thresholds are $h_{\mathrm{thin}} \ge 0.087999999$ on $\mu_1 \in [0, 0.005]$, $h_{\mathrm{thin}} \ge 0.054499999$ on $\mu_1 \in [0, 0.10]$, $h_{\mathrm{thin}} \ge 0.023999999$ on $\mu_1 \in [0.10, 4.00]$ and $h_{\mathrm{thin}} \ge 0.024499999$ on $[4.00, \infty)$.*
+
+```{=latex}
+\end{theorem}
+```
+
+<!-- statement
+id: thm-2
+label: PROVED
+certificate: results/stage1_thin_ring_cert_O0.txt
+-->
+
+*Proof of Theorem 2.* The proof rests on four elementary lemmas, all evaluated by `code/stage1_thin_ring_cert.c`.
+
+1. **Angular Mathieu lower bound.** Let $M(b, q) = \#\{j \ge 0 : \alpha_j(q) \le b\}$ and $F(b, q) = \frac1\pi \int_0^{2\pi} \sqrt{(b - 2q\cos 2\eta)_+}\, d\eta$. For $q \le Q_1 = 1.62$ elementary Jensen and operator-comparison bounds give $F - M \le 1 + 2\sqrt{2Q_1}$. For $q \ge Q_1$, extending the Dirichlet problem on $[z, \pi/2]$ by zero embeds it into all four quarter-period Mathieu form domains, and the modified Prüfer equation $\theta_D' = \sqrt{u}\,(1 + w\sin 2\theta_D)$ with $w = u'/(4u^{3/2}) \in [0, 1)$ gives, after one integration by parts, $F - M \le E_{\mathrm{ang}}^- = 4.600000001$ uniformly in $(b, q)$.
+2. **Longitudinal mode and quarter-circle left-sum.** Testing the constant function $M = 1$ gives $\sigma_0 \le \alpha - qS/h$. Testing the span of $1, \cos(\pi(\mu - \mu_1)/h), \dots, \cos(n\pi(\mu - \mu_1)/h)$ with $\cosh 2\mu \ge \cosh 2\mu_1$ gives $\sigma_n \le (n\pi/h)^2 + \alpha - 2q\cosh 2\mu_1$, and therefore
+$$N_N(k) \ge M\!\left(\tfrac{qS}{h}, q\right) + \sum_{n=1}^{N_{\max}} M\!\left(2q\cosh 2\mu_1 - \left(\tfrac{n\pi}{h}\right)^2, q\right).$$
+The lattice sum is compared with a quarter-disk area through $D(R) = R + \sum_{n=1}^{\lfloor R\rfloor}\sqrt{R^2 - n^2} - \frac{\pi}{4}R^2 - c_+R$ with $c_+ = 1 - \pi/4 = 0.214601836$, which is continuous, strictly concave on each $(N, N+1)$, and nonnegative.
+3. **Quadratic unimodality radial bounds.** For $p(\mu) = \tfrac{k^2}{2}\cosh 2\mu - b$ the function $w = p'/(4p^{3/2})$ has at most one critical point on $[1, \infty)$ in the variable $X = \cosh 2\mu$, because the critical-point equation is the quadratic $\tfrac12 k^2X^2 + 2bX - \tfrac32 k^2 = 0$. Hence $w$ is unimodal for every $(b, k)$, and the bulk and turning-point radial counts are bounded below uniformly in $\mu_1 \in [0, \infty)$, with the constant
+$$\mathcal C(\mu_1, h) = \min\bigl(2\cosh(\mu_1 + h),\ \cosh h + \coth(2\mu_1)\sinh h\bigr)$$
+bounded at both ends of the $\mu_1$ range.
+4. **Bonnet-Abel high-frequency tail and first-cell scaling.** Stieltjes summation by parts against the nonincreasing lower envelope, together with Bonnet's second mean value theorem on the sawtooth $x - \lfloor x\rfloor - \tfrac12$, gives in the variables $\varepsilon = e^{-2\mu_1}$ and $\kappa = ke^{\mu_1}$ a bound of the form $N_N - \mathcal W \ge \kappa\,(\tilde\alpha - \tilde\delta\kappa^{-1/3} - \tilde\beta\kappa^{-1/2} - E_{\mathrm{ang}}^-/\kappa)$. On the first cell the identity $(e^{2h} - 1 - 2h) + \varepsilon^2(1 - e^{-2h} - 2h) = \sum_{m \ge 2}\frac{(2h)^m}{m!}(1 - (-1)^m\varepsilon^2)$ has nonnegative coefficients for every $\varepsilon \in [0, 1]$, which carries the certificate at $h_{\min}$ down to $h \to 0^+$.
+
+The four lemmas are combined by a four-interval relay over frequency, and the relay is verified in interval arithmetic on $116$ boxes in $\mu_1$. Table 3 gives representative boxes and Table 4 the regional summary.
+
+| $\mu_1$ box | $h_{\mathrm{thin}}$ certified |
+|---|---|
+| $[0, 0.005]$ | 0.087999999 |
+| $[0.095, 0.100]$ | 0.054499999 |
+| $[0.10, 0.12]$ | 0.047999999 |
+| $[0.50, 0.52]$ | 0.026499999 |
+| $[1.48, 1.50]$ | 0.024499999 |
+| $[1.50, 1.60]$ | 0.023999999 |
+| $[3.9, 4.0]$ | 0.024499999 |
+| $[4.0, \infty)$ | 0.024499999 |
+
+: Selected Stage 1 boxes and their certified thin-ring thresholds, from the shipped log.
+
+Table 4 repeats the thresholds in aggregate form, one row per region of $\mu_1$.
+
+| Region | $h_{\mathrm{thin}}$ |
+|---|---|
+| slit region $[0, 0.10]$ | 0.054499999 |
+| middle $[0.10, 1.50]$ | 0.023999999 |
+| outer $[1.50, 4.00]$ | 0.023999999 |
+| far $[4.00, \infty)$ | 0.024499999 |
+
+: Regional Stage 1 thresholds. The global threshold over all $\mu_1$ is $0.023999999$, binding in the box $[1.0400, 1.0600]$.
+
+The log reports $116$ boxes in $\mu_1$, $0$ failures, and the verdict `CERTIFIED_UNCONDITIONAL`. The certified value of $\pi$ used is the interval $[3.1415926535897927, 3.1415926535897940]$. The Stage 1 theorem is stated only for $h \le 0.023999999$ for all $\mu_1$, while the higher slit thresholds are reported because they are certified in the same run and are used again in Stage 2.
+
+# Stage 2: Thin Band and Outer Bands {#sec.stage2}
+
+Stage 2 has two fronts. Front A raises the thin-ring threshold with the quarter-circle left-sum and the Vaaler tail [Vaa85]. Front B closes an outer region by outer-radius monotonicity (Lemma 2.4) from a certified shape at a smaller $h$.
+
+```{=latex}
+\begin{theorem}[Stage 2]
+```
+
+*Inequality (1.1) holds for all $k \ge 0$ in two regions. Front A: all $(\mu_1, h)$ with $0 < h \le 0.150499999$ (with larger thresholds on the $\mu_1$ ranges of Table 5). Front B: for each of the twelve $h$ bands of Table 6, all $\mu_1 \ge M_{\mathrm{out}}$ listed for that band.*
+
+```{=latex}
+\end{theorem}
+```
+
+<!-- statement
+id: thm-3
+label: PROVED
+certificate: results/stage2_hthin_and_outer_cert_O0.txt
+-->
+
+*Proof of Theorem 3.* The constants are $E_{\mathrm{ang}}^- = 4.175010606$ (a sharper angular bound than Stage 1), the Vaaler constants $2c_3 = 0.250241911$ and $2q_{\max} = 0.922761479$. Front A covers eight strips of $\mu_1$ with $98$ subintervals ("strips" in the log), $5161$ cells and $914{,}962$ slabs.
+
+| $\mu_1$ range | $h_{\mathrm{thin}}$ | Strips | Cells | Slabs |
+|---|---|---|---|---|
+| $[0, 0.15]$ | 0.150499999 | 38 | 1608 | 342,407 |
+| $[0.15, 0.35]$ | 0.164999999 | 20 | 963 | 184,296 |
+| $[0.35, 0.50]$ | 0.224999999 | 7 | 398 | 62,964 |
+| $[0.50, 0.75]$ | 0.294999999 | 7 | 488 | 81,209 |
+| $[0.75, 1.00]$ | 0.379999999 | 7 | 411 | 71,192 |
+| $[1.00, 1.50]$ | 0.444999999 | 7 | 414 | 67,146 |
+| $[1.50, 2.40]$ | 0.564999999 | 7 | 493 | 61,785 |
+| $[2.40, \infty)$ | 0.649999999 | 5 | 386 | 43,963 |
+
+: Stage 2 Front A: certified thin-band thresholds. Totals: $98$ strips, $5161$ cells, $914{,}962$ slabs, and global threshold $h_{\mathrm{thin}} = 0.150499999$.
+
+Front B certifies twelve bands in $h$ and closes everything to the right of the outer radius $M_{\mathrm{out}}$ in each band.
+
+| $h$ band | $M_{\mathrm{out}}$ | Cells | Slabs |
+|-------------|-------------|-------------|----------|
+| $[0.64, 1.00]$ | 2.40 | 16 | 6715 |
+| $[1.00, 1.50]$ | 2.40 | 32 | 18,579 |
+| $[1.50, 2.00]$ | 2.40 | 32 | 46,925 |
+| $[2.00, 2.30]$ | 2.40 | 16 | 53,893 |
+| $[2.30, 2.60]$ | 2.40 | 16 | 88,796 |
+| $[2.60, 2.95]$ | 2.30 | 13 | 116,857 |
+| $[2.95, 3.30]$ | 2.30 | 6 | 44,574 |
+| $[3.30, 4.10]$ | 1.90 | 5 | 40,658 |
+| $[4.10, 4.80]$ | 1.35 | 2 | 19,466 |
+| $[4.80, 5.55]$ | 0.55 | 2 | 24,785 |
+| $[5.55, 6.20]$ | 0.00 | 1 | 11,277 |
+| $[6.20, \infty)$ | 0.00 | 1 | 6902 |
+
+: Stage 2 Front B: twelve outer bands, all closed. Totals: $142$ cells, $479{,}427$ slabs. The log reports `ALL_H_CLOSED_ABOVE_MU1` $= 2.40$ (every $h$ up to $5.55$ is closed for $\mu_1 \ge 2.40$) and `ALL_MU1_CLOSED_ABOVE_H` $= 5.55$ (every $\mu_1$ is closed for $h \ge 5.55$).
+
+The two fronts leave open a compact set of area $K_{\mathrm{rem}} = 9.738425$, the sum of $4.054925$ (the part that Stages 4 and 5 still have to close after Stage 3) and $5.683500$ (the part that Stage 3 removes); these areas are recorded in `lean/PolyaNeumannConfocal2D/Manifest.lean`. The log verdict is `PASS` with `NFAIL = 0`.
+
+# Stage 3: Right Wall, Top Wall, Staircase and Lift {#sec.stage3}
+
+Stage 3 introduces a compact-box outer-scaled engine. Its ingredients are an exact $16$-cell concave secant angular integral, an exact corner-monotone Weyl upper bound over each box, the Vaaler [Vaa85] plus Riccati turning-point bound of Stage 2 extended to compact boxes, and a rescaled Neumann count with a truncated Dirichlet-Neumann Rayleigh-Ritz bridge. The Rayleigh-Ritz certificate is an inertia count of a shifted matrix by Bunch-Kaufman $LDL^T$ factorization [BK77] in outward-rounded arithmetic.
+
+```{=latex}
+\begin{theorem}[Stage 3]
+```
+
+*Inequality (1.1) holds for all $k \ge 0$ on the four sections of Tables 7 to 10, which together with Stage 2 leave an open compact set of area $4.054925$.*
+
+```{=latex}
+\end{theorem}
+```
+
+<!-- statement
+id: thm-4
+label: PROVED
+certificate: results/stage3_compact_core_cert_O0.txt
+-->
+
+*Proof of Theorem 4.* The sections are the right wall $\mu_1 \in [1.20, 2.40]$ for all $h > 0$, the top wall $h \in [5.05, 5.55]$ for all $\mu_1$ (slit included), an upper staircase on $\mu_1 \in [0.25, 1.20]$, and a lower lift on $\mu_1 \in [0.50, 1.20]$. Table 7 lists the blocks of the first section, and Tables 8 to 10 the others.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[2.30, 2.40] \times [0.56, 2.60]$ | 82 | 179,996 |
+| $[1.90, 2.30] \times [0.56, 3.30]$ | 214 | 734,600 |
+| $[1.50, 1.90] \times [0.56, 4.10]$ | 357 | 1,153,828 |
+| $[1.35, 1.50] \times [0.44, 4.10]$ | 230 | 786,068 |
+| $[1.20, 1.35] \times [0.44, 1.50]$ | 118 | 109,356 |
+| $[1.20, 1.35] \times [1.50, 2.90]$ | 242 | 1,330,135 |
+| $[1.20, 1.35] \times [2.90, 4.80]$ | 22 | 220,463 |
+
+: Stage 3 Section 1, right wall $\mu_1 \in [1.20, 2.40]$ for all $h > 0$: $1265$ cells, $4{,}514{,}446$ slabs.
+
+The second section of Stage 3 is the top wall, and it contains the focal slit.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[0, 0.15] \times [5.05, 5.55]$ | 14 | 117,876 |
+| $[0.15, 0.35] \times [5.05, 5.55]$ | 1 | 18,808 |
+| $[0.35, 0.55] \times [5.05, 5.55]$ | 1 | 14,068 |
+
+: Stage 3 Section 2, top wall: $16$ cells, $150{,}752$ slabs. The first block contains the focal slit.
+
+The third section of Stage 3 is the upper staircase, which lies between the right wall and the lower lift.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[1.00, 1.20] \times [2.80, 4.80]$ | 67 | 717,138 |
+| $[0.875, 1.00] \times [3.20, 4.80]$ | 22 | 268,693 |
+| $[0.75, 0.875] \times [3.45, 4.80]$ | 16 | 219,554 |
+| $[0.55, 0.75] \times [3.80, 4.80]$ | 16 | 282,875 |
+| $[0.50, 0.55] \times [4.00, 5.05]$ | 7 | 123,426 |
+| $[0.35, 0.50] \times [4.35, 5.05]$ | 9 | 170,979 |
+| $[0.30, 0.35] \times [4.65, 5.05]$ | 2 | 55,622 |
+| $[0.25, 0.30] \times [4.85, 5.05]$ | 1 | 24,121 |
+
+: Stage 3 Section 3, upper staircase: $140$ cells, $1{,}862{,}408$ slabs.
+
+The fourth section of Stage 3 is the lower lift, which is made of many small cells.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[1.10, 1.20] \times [0.44, 1.25]$ | 100 | 73,885 |
+| $[1.00, 1.10] \times [0.44, 1.10]$ | 136 | 94,143 |
+| $[0.85, 1.00] \times [0.375, 1.00]$ | 481 | 276,668 |
+| $[0.75, 0.85] \times [0.375, 0.80]$ | 314 | 155,407 |
+| $[0.65, 0.75] \times [0.29, 0.75]$ | 601 | 311,815 |
+| $[0.50, 0.65] \times [0.29, 0.38]$ | 152 | 41,958 |
+
+: Stage 3 Section 4, lower lift: $1784$ cells, $953{,}876$ slabs.
+
+In total Stage 3 certifies $24$ blocks, $3205$ cells and $7{,}481{,}482$ slabs, with `NFAIL = 0`, `ALL_H_CLOSED_ABOVE_MU1` $= 1.20$ and `ALL_MU1_CLOSED_ABOVE_H` $= 5.05$. The check constant is `F_SEC_CHK` $= 0.899607960$, the certified lower bound of the secant angular integral at one fixed test input, which the program tests against a fixed window. The area removed from $K_{\mathrm{rem}}$ is $5.683500$, leaving $4.054925$.
+
+# Stage 4: Deeper Walls via Airy First-Zero Turning Points {#sec.stage4}
+
+Stage 4 refines the Stage 3 engine at the turning point. The first zero of the Airy function bounds the radial phase near the turning point of the potential, and the Vaaler majorant is taken at degree $15$ for the high-frequency tail, with constant $2c_{15} = 0.067704013$. The check constants are `F_SEC_CHK` $= 0.899607960$ and `F_TP_CHK` $= 0.380660210$, the certified lower bounds of the secant integral and of the turning-point trapezoid integral at fixed test inputs, each tested against a fixed window, with the same $E_{\mathrm{ang}}^- = 4.175010606$.
+
+```{=latex}
+\begin{theorem}[Stage 4]
+```
+
+*Inequality (1.1) holds for all $k \ge 0$ on the four sections of Tables 11 to 14, so that only nine strips of total area $2.215200$ remain open.*
+
+```{=latex}
+\end{theorem}
+```
+
+<!-- statement
+id: thm-5
+label: PROVED
+certificate: results/stage4_compact_core_cert_O0.txt
+-->
+
+*Proof of Theorem 5.* The first section of Stage 4 is the right wall on $\mu_1 \in [0.75, 1.20]$.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[1.10, 1.20] \times [1.25, 2.80]$ | 109 | 229,518 |
+| $[1.00, 1.10] \times [1.10, 2.80]$ | 168 | 323,178 |
+| $[0.875, 1.00] \times [1.00, 2.10]$ | 205 | 306,072 |
+| $[0.875, 1.00] \times [2.10, 3.20]$ | 74 | 397,752 |
+| $[0.8125, 0.875] \times [0.80, 2.125]$ | 302 | 398,797 |
+| $[0.8125, 0.875] \times [2.125, 3.45]$ | 82 | 477,311 |
+| $[0.75, 0.8125] \times [0.80, 1.68]$ | 257 | 351,172 |
+| $[0.75, 0.8125] \times [1.68, 2.78]$ | 175 | 732,179 |
+| $[0.75, 0.8125] \times [2.78, 3.45]$ | 28 | 218,765 |
+
+: Stage 4 Section 1, right wall $\mu_1 \in [0.75, 1.20]$: $1400$ cells, $3{,}434{,}744$ slabs.
+
+The second section of Stage 4 is the top wall, again with the focal slit included.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[0, 0.075] \times [4.07, 4.25]$ | 4 | 78,997 |
+| $[0.075, 0.15] \times [4.00, 4.25]$ | 5 | 75,043 |
+| $[0, 0.15] \times [4.25, 5.05]$ | 10 | 85,090 |
+
+: Stage 4 Section 2, top wall blocks with $\mu_1 \in [0, 0.15]$ and $h \in [4.00, 5.05]$, slit included: $19$ cells, $239{,}130$ slabs.
+
+The third section of Stage 4 is the deep upper staircase.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[0.15, 0.25] \times [3.95, 5.05]$ | 15 | 150,195 |
+| $[0.25, 0.35] \times [3.65, 4.85]$ | 28 | 390,622 |
+| $[0.35, 0.50] \times [3.20, 4.35]$ | 50 | 566,112 |
+| $[0.50, 0.65] \times [3.00, 4.00]$ | 43 | 460,596 |
+| $[0.65, 0.75] \times [2.60, 3.80]$ | 78 | 707,409 |
+
+: Stage 4 Section 3, deep upper staircase on $\mu_1 \in [0.15, 0.75]$: $214$ cells, $2{,}274{,}934$ slabs.
+
+The fourth section of Stage 4 is the lower lift.
+
+| Block ($\mu_1 \times h$) | Cells | Slabs |
+|---|---|---|
+| $[0.65, 0.75] \times [0.75, 1.45]$ | 867 | 997,638 |
+| $[0.55, 0.65] \times [0.38, 0.70]$ | 416 | 166,481 |
+| $[0.50, 0.55] \times [0.38, 0.59]$ | 200 | 78,728 |
+| $[0.425, 0.50] \times [0.22, 0.308]$ | 84 | 13,249 |
+
+: Stage 4 Section 4, lower lift on $\mu_1 \in [0.425, 0.75]$: 1567 cells, 1,256,096 slabs.
+
+Altogether Stage 4 certifies $21$ blocks, $3200$ cells and $7{,}204{,}904$ slabs, with `NFAIL = 0`, `ALL_H_CLOSED_ABOVE_MU1` $= 0.75$ and `ALL_MU1_CLOSED_ABOVE_H` $= 4.07$. The compact remainder is the union of nine strips, listed in Table 15 as $\mu_1$ interval against the open $h$ interval.
+
+| Strip | $\mu_1$ | open $h$ interval |
+|---|---|---|
+| 1 | $[0, 0.075]$ | $(0.1505, 4.070)$ |
+| 2 | $[0.075, 0.15]$ | $(0.1505, 4.000)$ |
+| 3 | $[0.15, 0.25]$ | $(0.165, 3.950)$ |
+| 4 | $[0.25, 0.35]$ | $(0.165, 3.650)$ |
+| 5 | $[0.35, 0.425]$ | $(0.225, 3.200)$ |
+| 6 | $[0.425, 0.50]$ | $(0.308, 3.200)$ |
+| 7 | $[0.50, 0.55]$ | $(0.590, 3.000)$ |
+| 8 | $[0.55, 0.65]$ | $(0.700, 3.000)$ |
+| 9 | $[0.65, 0.75]$ | $(1.450, 2.600)$ |
+
+: The nine open strips left by Stage 4, of total area $K_{\mathrm{rem}} = 2.215200$.
+
+These nine strips are exactly the input of Stage 5. Their union is contained in the rectangle $[0, 0.750] \times [0.150, 4.070]$, and the next section covers them by overlapping strips and closes each cell of the cover.
+
+# Stage 5: Final Closure of the Compact Core {#sec.stage5}
+
+Stage 5 closes the nine strips of Table 15. Two ingredients are new. The first is an angular Airy-Prüfer band bound that lifts the angular Maslov constant across turning-point modes, so that the angular lower bound $E_{\mathrm{ang}}^-$ is replaced by a band-dependent constant. The second is a balanced subdivision rule that chooses the axis to split by comparing the Weyl-area term with the outer-eccentricity term $0.25\,\mathrm{width}\,(e^{-2s} + 0.02)$, which prevents degenerate splitting in $\mu_1$ alone at large $h$.
+
+The nine strips are covered by thirteen overlapping strips of the rectangle $[0, 0.750] \times [0.150, 4.070]$, listed in Tables 16 and 17. Each strip is cut into root parent cells. A root cell that does not close directly is split by the sweep driver into exact binary-midpoint $2 \times 2$ quadtree sub-leaves, to depth at most $6$: the $450$ such roots give $12{,}315$ sub-leaves, which with the $2{,}062$ directly closed roots make the $14{,}377$ leaves. Each leaf is then certified by the adaptive subdivision of the certifier, which splits one axis at a time (to depth at most $13$), with the outward-rounded cosine table `COS_Q_TAB[4097]`. The Rayleigh-Ritz certificate is used only for outer frequency $k_o < 220$, and the small-angle inverse-sine routines only when the squared eccentricity is at most $0.025$.
+
+```{=latex}
+\begin{theorem}[Stage 5]
+```
+
+*Inequality (1.1) holds for all $k \ge 0$ on the union of the nine strips of Table 15, which lies in the rectangle $[0, 0.750] \times [0.150, 4.070]$, the focal slit $\mu_1 = 0$ included.*
+
+```{=latex}
+\end{theorem}
+```
+
+<!-- statement
+id: thm-6
+label: PROVED
+certificate: results/stage5_strip_summary.txt, results/stage5_spotcheck_O0_eq_O2.txt
+-->
+
+*Proof of Theorem 6.* The certified quantity on a cell is a reach $k_r$, the largest frequency up to which the interval count of the Neumann modes exceeds the Weyl upper bound, together with a target $k_t$ above which an analytic tail takes over: a Vaaler tail of degree $N \in \{1, 2, 3, 7, 15\}$ selected per cell. A cell is closed if and only if $k_r > k_t$ in outward-rounded arithmetic. The adaptive outer mesh `MY_OUT` takes values in $\{64, 128, 192\}$, because a fixed value of $64$ meets an $O(1/64^2)\,k_o^2$ trapezoid floor near $k_o \approx 3880$. The multi-degree Vaaler choice reduces the worst-case target from above $20{,}300$ to at most $10{,}160$.
+
+| Strip | $\mu_1$ | $h$ | Area | Direct/split | Leaves |
+|--------|----------------|----------------|------------|------------|----------|
+| 1 | $[0, 0.075]$ | $[0.150, 1.200]$ | 0.078750 | 167/89 | 976 |
+| 2 | $[0, 0.075]$ | $[1.200, 4.070]$ | 0.215250 | 89/103 | 8541 |
+| 3 | $[0.075, 0.150]$ | $[0.150, 1.200]$ | 0.078750 | 255/1 | 289 |
+| 4 | $[0.075, 0.150]$ | $[1.200, 4.000]$ | 0.210000 | 100/92 | 2226 |
+| 5 | $[0.150, 0.250]$ | $[0.164, 1.200]$ | 0.103600 | 256/0 | 256 |
+| 6 | $[0.150, 0.250]$ | $[1.200, 3.950]$ | 0.275000 | 154/38 | 363 |
+| 7 | $[0.250, 0.350]$ | $[0.164, 1.200]$ | 0.103600 | 256/0 | 256 |
+| 8 | $[0.250, 0.350]$ | $[1.200, 3.650]$ | 0.245000 | 145/47 | 423 |
+| 9 | $[0.350, 0.425]$ | $[0.224, 3.200]$ | 0.223200 | 136/56 | 420 |
+| 10 | $[0.425, 0.500]$ | $[0.307, 3.200]$ | 0.216975 | 168/24 | 291 |
+| 11 | $[0.500, 0.550]$ | $[0.589, 3.000]$ | 0.120550 | 96/0 | 96 |
+| 12 | $[0.550, 0.650]$ | $[0.699, 3.000]$ | 0.230100 | 144/0 | 144 |
+| 13 | $[0.650, 0.750]$ | $[1.449, 2.600]$ | 0.115100 | 96/0 | 96 |
+| Total |  |  | 2.215875 | 2062/450 | 14,377 |
+
+: Stage 5 strips: geometry. "Direct/split" counts root parent cells closed directly or split into sub-leaves ($450$ roots give $12{,}315$ sub-leaves, so there are $2062 + 12{,}315 = 14{,}377$ leaf boxes).
+
+Table 16 records the geometry of the thirteen strips. Table 17 gives, for the same strips, the number of cells and slabs and the depth and target reached.
+
+| Strip | Cells | Slabs | QD/D | max $k_t$ |
+|--------|------------|------------------|--------|----------|
+| 1 | 153,668 | 304,007,838 | 4/11 | 4840 |
+| 2 | 351,421 | 2,872,434,569 | 6/10 | 10160 |
+| 3 | 45,756 | 61,350,119 | 3/10 | 3960 |
+| 4 | 94,635 | 642,534,044 | 5/11 | 10160 |
+| 5 | 17,388 | 13,225,026 | 0/8 | 2000 |
+| 6 | 34,215 | 91,147,806 | 3/13 | 9520 |
+| 7 | 35,107 | 67,273,236 | 0/9 | 4240 |
+| 8 | 23,365 | 101,675,580 | 3/9 | 9200 |
+| 9 | 31,926 | 102,300,687 | 2/10 | 5760 |
+| 10 | 17,117 | 55,211,400 | 2/9 | 5440 |
+| 11 | 5910 | 18,162,152 | 0/8 | 5280 |
+| 12 | 5280 | 12,909,621 | 0/8 | 4948.74 |
+| 13 | 1002 | 2,884,268 | 0/5 | 4360 |
+| Total | 816,790 | 4,345,116,346 | 6/13 | 10160 |
+
+: Stage 5 strips: certificate effort. QD/D gives the maximal quadtree level and the maximal adaptive depth, and $k_t$ is the largest target frequency.
+
+
+The thirteen strips cover the nine Stage 4 strips with a strict overlap of $2.215875 - 2.215200 = 0.000675$, so the compact remainder drops from $2.215200$ to $0$. There are no failures: $\texttt{NFAIL} = 0$. The whole certification costs $491.50$ core-hours ($1{,}769{,}402.6$ core-seconds).
+
+**Tightest cell.** The smallest positive slack over all cells is $+5.968 \times 10^{-6}$, at the cell `s02_m03_h06_q20003` with reach $k_r = 9200.000005968$ (hex `40c1f80000320f85`) against the target $k_t = 9200.000000000$ (hex `40c1f80000000000`). The margin is small in decimal terms, but it is positive in the outward-rounded arithmetic, where every operation is rounded in the safe direction, and so it is a valid certificate.
+
+**Reproducibility spot-check.** Twelve cells, chosen among the deepest, slowest and tightest, were rerun at `-O0` and `-O2` and agree bit for bit. Table 18 lists them, with the hex words of this rerun, which is shipped as `results/stage5_spotcheck_O0_eq_O2.txt`. The rerun uses the same certifier source as the production sweep, up to comments and printed labels. Each leaf box is rebuilt from its quadtree id by `code/stage5_leaf_coords.c`, which applies the leaf naming rule of the distributed sweep driver in IEEE-754 doubles: each digit of the id halves the current box at the midpoint of both axes. The driver itself is not shipped, and the certifier's own recursion inside a leaf splits one axis at a time; the exact agreement of all reach words below confirms that the rebuilt boxes are those of the production sweep. All eleven reach words then agree exactly with the record of the original spot-check, which is kept in the project history and not shipped, the tightest one ($k_r - k_t = 5.968 \times 10^{-6}$) included. An earlier rerun that passed the boxes as twelve-digit decimals moved three of these words by $5$, $45$ and $19$ units in the last place; the exact boxes remove this difference.
+
+| Cell | Reach $k_r$ | Hex of $k_r$ | Remark |
+|-------------|-------------|-------------|----------|
+| `s04_m00_h07_q32112` | 10160.066273952 | `40c3d8087baa351b` | largest target |
+| `s02_m02_h04_q223211` | 10160.057846167 | `40c3d8076780d114` | deepest, QD 6 |
+| `s02_m00_h09_q22002` | 9760.001611689 | `40c3100034cfd46b` | focal slit |
+| `s01_m00_h31_q202` | 4000.113433006 | `40af403a13e418bc` | focal slit |
+| `s02_m03_h06_q20003` | 9200.000005968 | `40c1f80000320f85` | lowest slack |
+| `s06_m01_h04_q02` | 2920.071582607 | `40a6d024a679b95d` | |
+| `s04_m00_h07_q32133` | 10160.070425617 | `40c3d80903b4e524` | |
+| `s06_m01_h12_q2` | 5040.008341786 | `40b3b00222aff12e` | |
+| `s08_m02_h11_q23` | 6320.047057052 | `40b8b00c0bee553b` | |
+| `s09_m03_h18_q0` | 5080.056664429 | `40b3d80e818f5bee` | |
+| `s10_m05_h15_q0` | 4880.045707978 | `40b3100bb3849f5d` | |
+| `s13_m00_h07` | 4233.127395131 | not applicable | cell with `ok=1` |
+
+: Twelve spot-checked Stage 5 cells, identical at `-O0` and `-O2` and equal to the original spot-check record; hex words from the shipped rerun. The first eleven are leaf boxes with reach values and IEEE-754 hex encodings; the last is a cell run.
+
+A separate `24`-box byte-parity harness (`code/stage5_ref24.c`) produces a $2441$-byte output that is identical at `-O0` and `-O2` and identical to the shipped `results/stage5_ref24_O0.txt`. In that file, $23$ of the $24$ boxes close and box $1$ does not. The harness is a parity test for the arithmetic, not a closure claim, and no theorem uses it.
+
+The Stage 5 theorem completes the cover. The nine strips of Table 15 are the part of the compact region left by Stages 1 to 4, and the thirteen strips of Table 16 cover them, so Table 1 together with the seam overlaps at $h = 0.1505$, $\mu_1 = 0.75$ and $h = 4.07$ shows that no gap remains.
+
+# Assembly of the Proof {#sec.assembly}
+
+The theorem follows from the five stage theorems and the cover of the half-plane.
+
+*Proof of Theorem \ref{thm:main}.* Let $(\mu_1, h) \in [0, \infty) \times (0, \infty)$ and $k \ge 0$. If $k \le k_1$, inequality (1.1) holds by Section 2.2. Otherwise:
+
+- if $h \le 0.150499999$, Theorem 3 applies (and Theorem 2 for $h \le 0.023999999$);
+- if $h \ge 5.55$, Theorem 3 applies for every $\mu_1 \ge 0$;
+- if $\mu_1 \ge 2.40$ and $h$ is any positive value up to $5.55$, the outer bands of Table 6 and Theorem 3 apply together with Lemma 2.4;
+- if $\mu_1 \ge 1.20$, Theorem 4 applies; if $\mu_1 \ge 0.75$, Theorem 5 applies;
+- if $5.05 \le h < 5.55$, Theorem 4 applies for $\mu_1 \le 0.55$ (the top wall of Stage 3), and Theorem 3 with Lemma 2.4 applies for $\mu_1 \ge 0.55$ (the band $[4.80, 5.55]$ of Table 6); together they give `ALL_MU1_CLOSED_ABOVE_H` $= 5.05$ in Stage 3; if $4.07 \le h \le 5.05$, Theorems 4 and 5 apply for every $\mu_1 \ge 0$ (`ALL_MU1_CLOSED_ABOVE_H` $= 4.07$ in Stage 4); if $4.00 \le h \le 4.07$, they apply for every $\mu_1 \ge 0.075$ (Table 12);
+- otherwise $(\mu_1, h)$ lies in the rectangle $[0, 0.75] \times [0.150, 4.070]$, which is covered by Theorems 4, 5 and 6.
+
+Each closed region is closed for all $k \ge 0$, because every certificate cell carries both a reach $k_r$ and an analytic tail beyond its target $k_t$. $\square$
+
+The case analysis above is the same cover that the Lean package checks as a purely arithmetical statement (Section 9.2). The cover has no gap: the certified regions are closed sets, and adjacent regions either overlap or share their seam (for example at $h = 4.07$, $4.00$, $3.65$, $3.00$ and $2.60$, at $\mu_1 = 0.75$, and between the Stage 5 strips), so every seam point belongs to a certified region.
+
+# Independent Cross-Check, Zero-libm Audit, and Lean 4 Formalization {#sec.verification}
+
+## Certificate hygiene {#sec.hygiene}
+
+All five certificates, the Stage 5 closure certifier `code/stage5_final_closure_cert.c` included, are compiled with
+
+```
+gcc -std=c99 -ffp-contract=off -frounding-math -fno-fast-math \
+    -mno-fma -fno-builtin -Wall -Wextra -Werror
+```
+
+The Stage 1 certificate, the Stage 5 core and the Stage 5 parity harness are run at both `-O0` and `-O2`; the production Stage 2, 3 and 4 runs were made at `-O0`. Each binary has no `<math.h>` include, no `-lm`, and the dynamic section lists `libc.so.6` only as needed library. A disassembly scan finds no fused multiply-add instruction. The outward-rounded interval type is built by one-ulp steps on the IEEE-754 bit pattern, so no rounding-mode switch is needed. Where both levels are run the outputs are byte-identical, and the shipped logs are checked by `sha256sum -c results/SHA256SUMS.txt`. The script `code/build_and_verify.sh` rebuilds the Stage 1 certificate and the Stage 5 byte-parity harness at both optimization levels, audits both binaries (no `libm`, no fused multiply-add), reruns them, compares the outputs with each other and with the shipped logs, and verifies the shipped digests. The script `code/stage5_spotcheck.sh` rebuilds the Stage 5 core at `-O0` and `-O2`, reruns the twelve cells of Table 18 and reproduces `results/stage5_spotcheck_O0_eq_O2.txt` byte for byte. The script `code/stage5_strip_audit.py` checks the internal consistency of the Stage 5 strip summary and that its minimum-slack leaf is reproduced in the spot-check record. The spot-check takes about 25 minutes on one 2 GHz core. The Stage 2, 3 and 4 runs take hours (Stage 3 and Stage 4 about 17 to 19 hours each on one core), so they are not repeated by the paper gate; a full independent rerun of Stage 2 at `-O0` (gcc 15.2.0, Intel Xeon E5-2640 v2, 3429 s) reproduced its log byte for byte, with the same SHA-256 as in `results/SHA256SUMS.txt`. Instead `code/stage2to4_transcript_audit.py` checks the source and log digests, matches every logged box to the block table compiled into the source, requires `ok=1` on every row, re-derives every total and the tiling of the regions and bands, and re-renders each log byte for byte. Each full run can be reproduced from its command line.
+
+## Standalone Lean 4 Formalization {#sec.lean}
+
+The directory `lean/` holds the standalone Lean 4 package `PolyaNeumannConfocal2D`, written for Lean 4 [dMU21] (v4.36.0) with no Mathlib. It has eight modules, `GridCover`, `BoxData`, `GluingCover`, `Manifest`, `EllipticCoordinates`, `NeumannCounting`, `FocalSlit` and `MasterAssembly`, with 63 theorems in total, and a file `AxiomsCheck.lean` that prints the axioms of the main results. The command `lake build` and the kernel replay `leanchecker` both exit with status 0 on all nine modules. The sources contain no `sorry`, no `admit`, no `native_decide` and no custom axiom. The only axioms that appear are `propext`, `Classical.choice` and `Quot.sound`.
+
+What Lean proves is the following. The exact-rational seam cover `grid_ok` is proved by kernel `decide`, so the cover of Section 8 has no gap as a finite arithmetical statement. The same holds for the manifest arithmetic that records the certificate totals, the confocal metric factor, the Jacobian, the area identity and the Weyl term, the Hermite floor identity, the one-dimensional Neumann count with its sum-of-products lower bound, the continuity and limit lemma for the focal slit, and the monotonicity in the outer radius.
+
+What Lean does not prove is equally explicit. The calculus facts, namely the fundamental theorem of calculus for the angular and radial integrals, are typed hypotheses in a structure called `Calculus`. The per-box certificate bounds, called `Good` for each certified box, are typed hypotheses as well. Consequently the master theorem of the module `MasterAssembly`, which states $N_N(\Omega;k)-|\Omega|k^2/(4\pi)\ge 0$ for all $\mu_1\ge 0$ and $h>0$ together with the statement that the open-core area is at most the total area of the final strips, is conditional on those hypotheses. Its full Lean name is
+
+```
+PolyaNeumannConfocal2D.neumann_polya_all_confocal_annuli
+```
+
+The analytic proofs of Section 2 and of the stage sections, and the interval arithmetic of the C99 certificates are not formalized. The unconditional proof of the theorem is the combination of the paper proofs with the certificate logs; the Lean package is an independent machine check of the glue and of the finite arithmetic around them.
+
+# Concluding remarks {#sec.concluding}
+
+We have established the Neumann Pólya inequality $N_N(\Omega; k) \ge \frac{|\Omega|}{4\pi}k^2$ for every two-dimensional confocal elliptic annulus $\Omega(\mu_1, \mu_1 + h)$ with $\mu_1 \in [0, \infty)$ and $h \in (0, \infty)$, the doubly connected focal-slit ellipse $\mu_1 = 0$ included, and for every frequency $k \ge 0$.
+
+Three points are worth recording. First, the slit is a member of the family: the area and perimeter are continuous at $\mu_1 = 0$, the separated problem has the same Neumann conditions in all four Mathieu classes, and the slit count dominates that of the filled ellipse (Proposition 2.3). Second, the margin is robust: in the exact probe of Section 2.4 the perimeter-normalized margin never falls below $+0.164$, and the closing certificate in the compact core has a smallest slack of $+5.968 \times 10^{-6}$ in a target frequency of $9200$, which is a margin of rounding steps in a rigorously rounded computation and not an approximation. Third, the proof does not use any strict domain monotonicity: the two reductions of Section 2.3 are exact for Neumann eigenvalues.
+
+The result is the Neumann counterpart of the Dirichlet theorem for the same family [Per26d]. The inequality proved here is the non-strict inequality (1.1). The numerical probe shows strict inequality on the $56$ sampled shapes, and strictness for all shapes is not claimed.
+
+# Code and data {#sec.code}
+
+The code and data are archived at https://github.com/mik-tf/polya-neumann-all-2d-confocal-elliptic-annuli; the archived DOI is added in version 1.0.1.
+
+The package that accompanies this paper contains:
+
+- `code/`: the C99 certificate programs of Stages 1 to 5, the Newton probe, the Stage 5 core headers, the CPU and GPU drivers, the parity harness, the figure script and the build script `build_and_verify.sh`;
+- `results/`: the certificate logs, the probe log, the Stage 5 strip summary and `SHA256SUMS.txt`;
+- `lean/`: the standalone Lean 4 package, its axioms audit and its checker log;
+- `figures/` and `intro/`: the vector figures of this paper and the plain-language companion introduction.
+
+Everything is self-contained. Reproduction of the Stage 1 to 4 logs and the parity harness needs a C99 compiler on x86\_64; the figures need Python 3 and the formal package needs Lean 4. The Stage 5 closure was run as a distributed CPU sweep of the C99 certifier `code/stage5_final_closure_cert.c` ($491.50$ core-hours), built with the flags of Section 9.1. The CPU and GPU wavefront drivers (`code/stage5_cpu_bfs.c`, `code/stage5_h100.cu`) are companion code, and no theorem depends on them. Rerunning the whole sweep takes the full core-hour budget, so the paper ships its strip summary, checks its consistency with `code/stage5_strip_audit.py`, and replays the twelve cells of Table 18 with `code/stage5_spotcheck.sh`.
+
+# Acknowledgements {#sec.ack .unnumbered}
+
+We are grateful to Nikolai Filonov, Michael Levitin, Iosif Polterovich and David Sher, whose proof of Pólya's conjecture for Euclidean balls [FLPS23] and for circular annuli [FLPS26a] led us to the Prüfer-angle counting used here. We thank the maintainers of Lean 4 and of the open-source tools used to build this paper.
+
+# Use of AI {#sec.ai .unnumbered}
+
+Claude (Anthropic) was used in December 2026, under the author's direction, for exploratory computation, derivations, code, checks, literature search and drafting.
+
+# References {#sec.references .unnumbered}
+
+[BK77] J. R. Bunch, L. Kaufman, "Some stable methods for calculating inertia and solving symmetric linear systems", Math. Comp. 31 (1977), 163-179. <https://doi.org/10.1090/S0025-5718-1977-0428694-0>
+
+[DLMF28] NIST Digital Library of Mathematical Functions, Chapter 28, "Mathieu Functions and Hill's Equation". https://dlmf.nist.gov/28
+
+[dMU21] L. de Moura, S. Ullrich, "The Lean 4 theorem prover and programming language", in: Automated Deduction, CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625-635. <https://doi.org/10.1007/978-3-030-79876-5_37>
+
+[FLPS23] N. Filonov, M. Levitin, I. Polterovich, D. A. Sher, "Pólya's conjecture for Euclidean balls", Invent. Math. 234 (2023), 129-169; arXiv:2203.07696. <https://doi.org/10.1007/s00222-023-01198-1>
+
+[FLPS26a] N. Filonov, M. Levitin, I. Polterovich, D. A. Sher, "Pólya's conjecture for Dirichlet eigenvalues of annuli", J. London Math. Soc. 113 (2026), e70425; arXiv:2505.21737. <https://doi.org/10.1112/jlms.70425>
+
+[Kel66] R. Kellner, "On a theorem of Pólya", Amer. Math. Monthly 73 (1966), 856-858.
+
+[Lap97] A. Laptev, "Dirichlet and Neumann eigenvalue problems on domains in Euclidean spaces", J. Funct. Anal. 151 (1997), 531-545.
+
+[McL47] N. W. McLachlan, "Theory and Application of Mathieu Functions", Oxford University Press, Oxford, 1947.
+
+[Per26c] M. Perreault, "Dirichlet Pólya's Conjecture for Continuous Families of Confocal Elliptic Annuli", Version 2.0, Zenodo preprint (2026). <https://doi.org/10.5281/zenodo.25392296>
+
+[Per26d] M. Perreault, "Dirichlet Pólya's Conjecture for All Two-Dimensional Confocal Elliptic Annuli", Version 1.0.1, Zenodo preprint (2026). <https://doi.org/10.5281/zenodo.25455896>
+
+[Pol54] G. Pólya, "Mathematics and Plausible Reasoning", Princeton University Press, Princeton, 1954.
+
+[Pol61] G. Pólya, "On the eigenvalues of vibrating membranes", Proc. London Math. Soc. (3) 11 (1961), 419-433. https://doi.org/10.1112/plms/s3-11.1.419
+
+[Pru26] H. Prüfer, "Neue Herleitung der Sturm-Liouvilleschen Reihenentwicklung stetiger Funktionen", Math. Ann. 95 (1926), 499-518.
+
+[Sze54] G. Szegő, "Inequalities for certain eigenvalues of a membrane of given area", J. Rational Mech. Anal. 3 (1954), 343-356.
+
+[Vaa85] J. D. Vaaler, "Some extremal functions in Fourier analysis", Bull. Amer. Math. Soc. 12 (1985), 183-216. <https://doi.org/10.1090/S0273-0979-1985-15349-2>
+
+[Wei56] H. F. Weinberger, "An isoperimetric inequality for the N-dimensional free membrane problem", J. Rational Mech. Anal. 5 (1956), 633-636.
+
+[Wey12] H. Weyl, "Das asymptotische Verteilungsgesetz der Eigenwerte linearer partieller Differentialgleichungen", Math. Ann. 71 (1912), 441-479.

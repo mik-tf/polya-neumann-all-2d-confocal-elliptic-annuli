@@ -1,0 +1,15 @@
+'PolyaNeumannConfocal2D.grid_ok' does not depend on any axioms
+'PolyaNeumannConfocal2D.master_gluing' depends on axioms: [propext]
+'PolyaNeumannConfocal2D.master_counting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.neumann_polya_all_confocal_annuli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.hermite_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.isCount_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.weyl_le_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.area_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.weyl_term_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.jacobian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.slit_bound_of_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.W_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.count_mono_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.slit_from_annuli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyaNeumannConfocal2D.Manifest.min_slack_pos' does not depend on any axioms

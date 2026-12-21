@@ -1,0 +1,17 @@
+import PolyaNeumannConfocal2D
+
+#print axioms PolyaNeumannConfocal2D.grid_ok
+#print axioms PolyaNeumannConfocal2D.master_gluing
+#print axioms PolyaNeumannConfocal2D.master_counting
+#print axioms PolyaNeumannConfocal2D.neumann_polya_all_confocal_annuli
+#print axioms PolyaNeumannConfocal2D.hermite_floor
+#print axioms PolyaNeumannConfocal2D.isCount_floor
+#print axioms PolyaNeumannConfocal2D.weyl_le_count
+#print axioms PolyaNeumannConfocal2D.area_identity
+#print axioms PolyaNeumannConfocal2D.weyl_term_eq
+#print axioms PolyaNeumannConfocal2D.jacobian
+#print axioms PolyaNeumannConfocal2D.slit_bound_of_limit
+#print axioms PolyaNeumannConfocal2D.W_continuous
+#print axioms PolyaNeumannConfocal2D.count_mono_outer
+#print axioms PolyaNeumannConfocal2D.slit_from_annuli
+#print axioms PolyaNeumannConfocal2D.Manifest.min_slack_pos

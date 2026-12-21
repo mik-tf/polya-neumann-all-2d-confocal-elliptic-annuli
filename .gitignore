@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+lean/.lake/
+*.o
+code/bin/
+code/work/

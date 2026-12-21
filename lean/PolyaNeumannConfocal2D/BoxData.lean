@@ -1,0 +1,122 @@
+import PolyaNeumannConfocal2D.GridCover
+
+/-!
+# Certified regions in the `(μ₁, h)` plane
+
+Exact box data of the certified regions.  Every endpoint is a natural number
+`n` standing for the exact rational `n / 10^9`; an endpoint `none` is `+∞`.
+Numbers are copied verbatim from the certification reports.
+
+* `thinStaircase`: the thin-ring staircase `h ≤ h_thin(μ₁)`.
+* `outerBands`: the outer bands `μ₁ ≥ M_out(h)`, including the band `h ≥ 5.55`
+  that covers every `μ₁ ≥ 0`.
+* `compactBlocksA`, `compactBlocksB`: the right wall `μ₁ ≥ 0.75`, the top wall
+  `h ≥ 4.07` (`h ≥ 4.00` on `μ₁ ≥ 0.075`) and the staircase blocks of the two
+  earlier compact-core rounds.
+* `finalStrips`: the thirteen final strips covering `[0, 0.75] × [0.150, 4.070]`.
+-/
+
+namespace PolyaNeumannConfocal2D
+open OrdCarrier
+
+/-- Thin-ring staircase `h ≤ h_thin(μ₁)` (eight steps). -/
+def thinStaircase : List Box :=
+  [ ⟨0, some 150000000, 0, some 150499999⟩,
+    ⟨150000000, some 350000000, 0, some 164999999⟩,
+    ⟨350000000, some 500000000, 0, some 224999999⟩,
+    ⟨500000000, some 750000000, 0, some 294999999⟩,
+    ⟨750000000, some 1000000000, 0, some 379999999⟩,
+    ⟨1000000000, some 1500000000, 0, some 444999999⟩,
+    ⟨1500000000, some 2400000000, 0, some 564999999⟩,
+    ⟨2400000000, none, 0, some 649999999⟩ ]
+
+/-- Outer bands `μ₁ ≥ M_out(h)` (fifteen `h`-rows; the last row is unbounded in `h`). -/
+def outerBands : List Box :=
+  [ ⟨0, none, 0, some 150499999⟩,
+    ⟨150000000, none, 150500000, some 165000000⟩,
+    ⟨350000000, none, 165000000, some 225000000⟩,
+    ⟨500000000, none, 225000000, some 295000000⟩,
+    ⟨750000000, none, 295000000, some 380000000⟩,
+    ⟨1000000000, none, 380000000, some 445000000⟩,
+    ⟨1500000000, none, 445000000, some 565000000⟩,
+    ⟨2400000000, none, 565000000, some 650000000⟩,
+    ⟨2400000000, none, 640000000, some 2600000000⟩,
+    ⟨2300000000, none, 2600000000, some 3300000000⟩,
+    ⟨1900000000, none, 3300000000, some 4100000000⟩,
+    ⟨1350000000, none, 4100000000, some 4800000000⟩,
+    ⟨550000000, none, 4800000000, some 5550000000⟩,
+    ⟨0, none, 5550000000, some 6200000000⟩,
+    ⟨0, none, 6200000000, none⟩ ]
+
+/-- Twenty-four compact-core blocks of the earlier certification round A. -/
+def compactBlocksA : List Box :=
+  [ ⟨2300000000, some 2400000000, 560000000, some 2600000000⟩,
+    ⟨1900000000, some 2300000000, 560000000, some 3300000000⟩,
+    ⟨1500000000, some 1900000000, 560000000, some 4100000000⟩,
+    ⟨1350000000, some 1500000000, 440000000, some 4100000000⟩,
+    ⟨1200000000, some 1350000000, 440000000, some 1500000000⟩,
+    ⟨1200000000, some 1350000000, 1500000000, some 2900000000⟩,
+    ⟨1200000000, some 1350000000, 2900000000, some 4800000000⟩,
+    ⟨0, some 150000000, 5050000000, some 5550000000⟩,
+    ⟨150000000, some 350000000, 5050000000, some 5550000000⟩,
+    ⟨350000000, some 550000000, 5050000000, some 5550000000⟩,
+    ⟨1000000000, some 1200000000, 2800000000, some 4800000000⟩,
+    ⟨875000000, some 1000000000, 3200000000, some 4800000000⟩,
+    ⟨750000000, some 875000000, 3450000000, some 4800000000⟩,
+    ⟨550000000, some 750000000, 3800000000, some 4800000000⟩,
+    ⟨500000000, some 550000000, 4000000000, some 5050000000⟩,
+    ⟨350000000, some 500000000, 4350000000, some 5050000000⟩,
+    ⟨300000000, some 350000000, 4650000000, some 5050000000⟩,
+    ⟨250000000, some 300000000, 4850000000, some 5050000000⟩,
+    ⟨1100000000, some 1200000000, 440000000, some 1250000000⟩,
+    ⟨1000000000, some 1100000000, 440000000, some 1100000000⟩,
+    ⟨850000000, some 1000000000, 375000000, some 1000000000⟩,
+    ⟨750000000, some 850000000, 375000000, some 800000000⟩,
+    ⟨650000000, some 750000000, 290000000, some 750000000⟩,
+    ⟨500000000, some 650000000, 290000000, some 380000000⟩ ]
+
+/-- Twenty-one compact-core blocks of the earlier certification round B. -/
+def compactBlocksB : List Box :=
+  [ ⟨1100000000, some 1200000000, 1250000000, some 2800000000⟩,
+    ⟨1000000000, some 1100000000, 1100000000, some 2800000000⟩,
+    ⟨875000000, some 1000000000, 1000000000, some 2100000000⟩,
+    ⟨875000000, some 1000000000, 2100000000, some 3200000000⟩,
+    ⟨812500000, some 875000000, 800000000, some 2125000000⟩,
+    ⟨812500000, some 875000000, 2125000000, some 3450000000⟩,
+    ⟨750000000, some 812500000, 800000000, some 1680000000⟩,
+    ⟨750000000, some 812500000, 1680000000, some 2780000000⟩,
+    ⟨750000000, some 812500000, 2780000000, some 3450000000⟩,
+    ⟨0, some 75000000, 4070000000, some 4250000000⟩,
+    ⟨75000000, some 150000000, 4000000000, some 4250000000⟩,
+    ⟨0, some 150000000, 4250000000, some 5050000000⟩,
+    ⟨150000000, some 250000000, 3950000000, some 5050000000⟩,
+    ⟨250000000, some 350000000, 3650000000, some 4850000000⟩,
+    ⟨350000000, some 500000000, 3200000000, some 4350000000⟩,
+    ⟨500000000, some 650000000, 3000000000, some 4000000000⟩,
+    ⟨650000000, some 750000000, 2600000000, some 3800000000⟩,
+    ⟨650000000, some 750000000, 750000000, some 1450000000⟩,
+    ⟨550000000, some 650000000, 380000000, some 700000000⟩,
+    ⟨500000000, some 550000000, 380000000, some 590000000⟩,
+    ⟨425000000, some 500000000, 220000000, some 308000000⟩ ]
+
+/-- The thirteen final certified strips covering the remaining open core. -/
+def finalStrips : List Box :=
+  [ ⟨0, some 75000000, 150000000, some 1200000000⟩,
+    ⟨0, some 75000000, 1200000000, some 4070000000⟩,
+    ⟨75000000, some 150000000, 150000000, some 1200000000⟩,
+    ⟨75000000, some 150000000, 1200000000, some 4000000000⟩,
+    ⟨150000000, some 250000000, 164000000, some 1200000000⟩,
+    ⟨150000000, some 250000000, 1200000000, some 3950000000⟩,
+    ⟨250000000, some 350000000, 164000000, some 1200000000⟩,
+    ⟨250000000, some 350000000, 1200000000, some 3650000000⟩,
+    ⟨350000000, some 425000000, 224000000, some 3200000000⟩,
+    ⟨425000000, some 500000000, 307000000, some 3200000000⟩,
+    ⟨500000000, some 550000000, 589000000, some 3000000000⟩,
+    ⟨550000000, some 650000000, 699000000, some 3000000000⟩,
+    ⟨650000000, some 750000000, 1449000000, some 2600000000⟩ ]
+
+/-- All certified regions. -/
+def allBoxes : List Box :=
+  thinStaircase ++ outerBands ++ compactBlocksA ++ compactBlocksB ++ finalStrips
+
+end PolyaNeumannConfocal2D
