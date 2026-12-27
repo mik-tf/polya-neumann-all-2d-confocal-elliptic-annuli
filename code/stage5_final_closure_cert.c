@@ -205,8 +205,9 @@ static iv COS_Q_STEP, COS_Q_INV_STEP;
 static double cos_q_hi(double t_lo)
 {
     if (t_lo <= 0.0) return 1.0;
-    double pi2_lo = mul(pt(0.5), PI).lo;
-    if (t_lo >= pi2_lo) return 0.0;
+    iv HPI = mul(pt(0.5), PI);
+    if (t_lo >= HPI.hi) return 0.0;
+    if (t_lo >= HPI.lo) return up1(HPI.hi - t_lo);
     int idx = (int)dn1(t_lo * COS_Q_INV_STEP.lo);
     if (idx < 0) idx = 0;
     if (idx > NCOS_Q) idx = NCOS_Q;
@@ -3106,7 +3107,9 @@ static double F_tp_trap_lo(double beta, iv eps_box)
     if (r_lo >= 1.0) r_lo = 1.0;
     iv ac = (r_lo >= 0.0) ? iacos01(pt(r_lo)) : sub(PI, iacos01(pt(-r_lo)));
     double eta0_hi = mul(pt(0.5), ac).hi;
-    double pi2_lo = mul(pt(0.5), PI).lo;
+    iv HPI = mul(pt(0.5), PI);
+    double pi2_lo = HPI.lo;
+    double pi2_hi = HPI.hi;
     if (!(eta0_hi < pi2_lo)) return 0.0;
 
     const int NT = 48;
@@ -3122,17 +3125,18 @@ static double F_tp_trap_lo(double beta, iv eps_box)
         if (j == NT) {
             /* eta = pi/2, cos(2*eta) = -1 < 0 -> use eps_lo! */
             arg = dn1(b_half + e_lo_half);
-        } else if (th_lo <= mul(pt(0.5), PI).lo) {
-            /* 2*eta <= pi/2 => cos(2*eta) >= 0 -> upper bound on cos(2*eta) * eps_hi! */
+        } else if (th_lo <= pi2_hi) {
+            /* 2*eta may be <= pi/2 (eta <= pi/4 or straddling pi/4):
+             * cos(2*eta) <= cos(th_lo) <= cos_q_hi(th_lo) >= 0 -> multiply by eps_hi! */
             double c2_hi = cos_q_hi(th_lo);
             arg = dn1(b_half - up1(e_hi_half * c2_hi));
         } else {
-            /* 2*eta > pi/2 => cos(2*eta) < 0 -> -cos(2*eta) = cos(pi - 2*eta) >= cos_q_lo(rem_hi), multiply by eps_lo! */
+            /* Strictly 2*eta >= th_lo > pi/2 (eta > pi/4) => cos(2*eta) < 0 strictly!
+             * -cos(2*eta) = cos(pi - 2*eta) >= cos(rem_hi) >= cos_q_lo(rem_hi) >= 0, multiply by eps_lo! */
             double rem_hi = sub(PI, pt(th_lo)).hi;
             if (rem_hi < 0.0) rem_hi = 0.0;
             double neg_c2_lo = cos_q_lo(rem_hi);
-            if (neg_c2_lo > 0.0) arg = dn1(b_half + dn1(e_lo_half * neg_c2_lo));
-            else arg = dn1(b_half - up1(e_hi_half * (-neg_c2_lo)));
+            arg = dn1(b_half + dn1(e_lo_half * neg_c2_lo));
         }
         double fv = (arg > 0.0) ? sqrt_lo(arg) : 0.0;
         double wt = (j == NT) ? 0.5 : 1.0;
@@ -3141,6 +3145,12 @@ static double F_tp_trap_lo(double beta, iv eps_box)
     return divp(mul(pt(4.0), mul(pt(H.lo), pt(sum_lo))), PI).lo;
 }
 
+/* Rigorous modified Prufer phase-loss bound for M'' + p M = 0, M'(mu1) = 0:
+ *   theta(mu1) = 0, theta' = sqrt(p) * (1 - w * sin(2*theta)), w = p'/(4*p^(3/2)) >= 0.
+ *   Loss = int_0^Theta w*sin(2*theta) dtheta + int_{mu1}^{mu2} w^2*sqrt(p)*sin^2(2*theta) dmu.
+ *   Linear term <= w_max (unimodal layer-cake); quadratic term <= (ln(2)/4 + sqrt(2)/2)*w_max
+ *   for alpha in [-1, 1) (giving loss/pi < 0.5986*w_max < 2/pi*w_max < 0.6405*w_max), and
+ *   <= 0.5*w1 for alpha >= 1 (giving loss/pi <= 1.5*w1/pi, valid for all beta <= beta_out). */
 static int bulk_unimodal_tau_hi(double beta_out, double ko, double eps2_lo, double eps2_hi,
                                 double eps1_lo, double eps1_hi, double rho_lo, double rho_hi,
                                 double *tau_out)
@@ -3172,7 +3182,8 @@ static int bulk_unimodal_tau_hi(double beta_out, double ko, double eps2_lo, doub
         double gap = dn1(beta_in_lo - beta_out);
         if (gap > 0.0) {
             double num = up1(up1(rho_hi * rho_hi) * up1(1.0 - dn1(eps1_lo * eps1_lo)));
-            double den = dn1(8.0 * dn1(ko * dn1(gap * sqrt_lo(gap))));
+            /* w(mu1) = p'(mu1) / (4 * p(mu1)^(3/2)) = (rho^2*(1-eps1^2)) / (2*sqrt(2)*ko*gap^(3/2)) */
+            double den = dn1(dn1(2.0 * SQRT2.lo) * dn1(ko * dn1(gap * sqrt_lo(gap))));
             if (den > 0.0) {
                 double w1 = up1(num / den);
                 if (w1 < 0.95) {
@@ -3313,6 +3324,10 @@ static int angular_airy_band_c_lo(double q_lo, double a_lo_b, double a_hi_b, dou
     *c_out = c_lo;
     return (c_lo > -0.3185);
 }
+
+static long G_MAX_CELLS = 0;
+static long G_MAX_SLABS = 0;
+static int  G_MAX_DEPTH = 16;
 
 static int angular_airy_uniform_c_lo(double q_lo, double del_bot, double del_top, double *c_out);
 static double advance_confocal_outer_scan_v5(double ma, double mb, double ha, double hb,
@@ -3770,6 +3785,7 @@ static double advance_confocal_outer_scan_v5(double ma, double mb, double ha, do
         }
         ko = knext;
         (*slabs_io)++;
+        if (G_MAX_SLABS > 0 && *slabs_io >= G_MAX_SLABS) break;
         if (++local_slabs > 250000) break;
     }
     return ko;
@@ -3814,6 +3830,8 @@ static int cert_box_v5_rec2(double ma, double mb, double ha, double hb,
                             double ko_done, double ko_inherited, double q2max, int depth,
                             long *cells, long *slabs)
 {
+    if (G_MAX_CELLS > 0 && *cells >= G_MAX_CELLS) return 0;
+    if (G_MAX_SLABS > 0 && *slabs >= G_MAX_SLABS) return 0;
     double ko_target = ko_inherited;
     if (ko_target <= 0.0 || depth == 0 || (depth <= 8 && (depth % 2 == 0) && ((mb - ma) >= 0.001 || (hb - ha) >= 0.002))) {
         double kt = 1e300;
@@ -3822,7 +3840,7 @@ static int cert_box_v5_rec2(double ma, double mb, double ha, double hb,
         }
     }
     if (ko_target <= 0.0) {
-        if (depth >= 6) return 0;
+        if (depth >= 6 || depth >= G_MAX_DEPTH) return 0;
         if ((mb - ma) >= (hb - ha) && (mb - ma) > 0.02) {
             double mm = 0.5 * (ma + mb);
             return cert_box_v5_rec2(ma, mm, ha, hb, ko_done, -1.0, q2max, depth + 1, cells, slabs)
@@ -3846,9 +3864,13 @@ static int cert_box_v5_rec2(double ma, double mb, double ha, double hb,
         p5_record_leaf(ma, mb, ha, hb, kr, ko_target, ds, depth);
         return 1;
     }
-    if (depth >= 16) {
-        printf("    FAIL leaf [%.6f,%.6f]x[%.6f,%.6f] kr=%.3f / ko_target=%.3f\n", ma, mb, ha, hb, kr, ko_target);
-        fflush(stdout);
+    if (G_MAX_CELLS > 0 && *cells >= G_MAX_CELLS) return 0;
+    if (G_MAX_SLABS > 0 && *slabs >= G_MAX_SLABS) return 0;
+    if (depth >= G_MAX_DEPTH) {
+        if (G_MAX_CELLS == 0 && G_MAX_SLABS == 0 && G_MAX_DEPTH >= 16) {
+            printf("    FAIL leaf [%.6f,%.6f]x[%.6f,%.6f] kr=%.3f / ko_target=%.3f\n", ma, mb, ha, hb, kr, ko_target);
+            fflush(stdout);
+        }
         return 0;
     }
     double dw_h = W_out_box_hi(ma, hb).hi - W_out_box_hi(ma, ha).hi;
@@ -4357,6 +4379,11 @@ int main(int argc, char **argv)
 
     if (argc >= 6 && strcmp(argv[1], "--box") == 0) {
         double ma = atof(argv[2]), mb = atof(argv[3]), ha = atof(argv[4]), hb = atof(argv[5]);
+        for (int ai = 6; ai + 1 < argc; ai += 2) {
+            if (strcmp(argv[ai], "--max-cells") == 0) G_MAX_CELLS = atol(argv[ai + 1]);
+            else if (strcmp(argv[ai], "--max-slabs") == 0) G_MAX_SLABS = atol(argv[ai + 1]);
+            else if (strcmp(argv[ai], "--max-depth") == 0) G_MAX_DEPTH = atoi(argv[ai + 1]);
+        }
         long cells = 0, slabs = 0;
         int ok = cert_box_v5_rec(ma, mb, ha, hb, 0.0, q2max, 0, &cells, &slabs);
         if (!ok) nfail++;

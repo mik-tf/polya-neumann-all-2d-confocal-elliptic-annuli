@@ -777,7 +777,9 @@ static HD_NI double p5_F_tp_trap_lo(double beta, iv eps_box, const p5_consts_t *
     iv ac = (r_lo >= 0.0) ? p5_iacos01(p5_pt(r_lo), C, err)
                           : p5_sub(C->PI, p5_iacos01(p5_pt(-r_lo), C, err), ip);
     double eta0_hi = p5_mul(p5_pt(0.5), ac, ip).hi;
-    double pi2_lo = p5_mul(p5_pt(0.5), C->PI, ip).lo;
+    iv HPI = p5_mul(p5_pt(0.5), C->PI, ip);
+    double pi2_lo = HPI.lo;
+    double pi2_hi = HPI.hi;
     if (!(eta0_hi < pi2_lo)) return 0.0;
 
     const int NT = 32;
@@ -792,15 +794,16 @@ static HD_NI double p5_F_tp_trap_lo(double beta, iv eps_box, const p5_consts_t *
         double arg;
         if (j == NT) {
             arg = p5_dn1(b_half + e_lo_half, ip);
-        } else if (th_lo <= pi2_lo) {
-            double c2_hi = p5_ecos_pos_iv(p5_pt(th_lo), C, err).hi;
+        } else if (th_lo <= pi2_hi) {
+            double c2_hi = (th_lo <= pi2_lo) ? p5_ecos_pos_iv(p5_pt(th_lo), C, err).hi : p5_up1(pi2_hi - th_lo, ip);
+            if (c2_hi < 0.0) c2_hi = 0.0;
             arg = p5_dn1(b_half - p5_up1(e_hi_half * c2_hi, ip), ip);
         } else {
             double rem_hi = p5_sub(C->PI, p5_pt(th_lo), ip).hi;
             if (rem_hi < 0.0) rem_hi = 0.0;
             double neg_c2_lo = p5_ecos_pos_iv(p5_pt(rem_hi), C, err).lo;
-            if (neg_c2_lo > 0.0) arg = p5_dn1(b_half + p5_dn1(e_lo_half * neg_c2_lo, ip), ip);
-            else arg = p5_dn1(b_half - p5_up1(e_hi_half * (-neg_c2_lo), ip), ip);
+            if (neg_c2_lo < 0.0) neg_c2_lo = 0.0;
+            arg = p5_dn1(b_half + p5_dn1(e_lo_half * neg_c2_lo, ip), ip);
         }
         double fv = (arg > 0.0) ? p5_sqrt_lo(arg, ip, err) : 0.0;
         double wt = (j == NT) ? 0.5 : 1.0;
@@ -868,7 +871,7 @@ static HD_NI int p5_bulk_unimodal_tau_hi(double beta_out, double ko, double eps2
         double gap = p5_dn1(beta_in_lo - beta_out, ip);
         if (gap > 0.0) {
             double num = p5_up1(p5_up1(rho_hi * rho_hi, ip) * p5_up1(1.0 - p5_dn1(eps1_lo * eps1_lo, ip), ip), ip);
-            double den = p5_dn1(8.0 * p5_dn1(ko * p5_dn1(gap * p5_sqrt_lo(gap, ip, err), ip), ip), ip);
+            double den = p5_dn1(p5_dn1(2.0 * C->SQRT2.lo, ip) * p5_dn1(ko * p5_dn1(gap * p5_sqrt_lo(gap, ip, err), ip), ip), ip);
             if (den > 0.0) {
                 double w1 = p5_up1(num / den, ip);
                 if (w1 < 0.95) {

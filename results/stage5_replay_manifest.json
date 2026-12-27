@@ -1,0 +1,358 @@
+{
+  "schema": "stage5-deterministic-replay-manifest/1",
+  "splitting_policy": "deterministic-integer-budget-only (zero wall-clock timeout)",
+  "certifier_source": "code/stage5_final_closure_cert.c",
+  "certifier_source_sha256": "9a0127b599ee29c5035a8717e3985e0b5b6664a1559198bff0459be4a54e335c",
+  "driver_source": "code/stage5_quadtree_driver.py",
+  "driver_source_sha256": "c049be38f11a51fa46253af9fdd68aa6767f11d9d89d41200ffa18c6571429bd",
+  "verifier_source": "code/stage5_partition_verify.py",
+  "verifier_source_sha256": "b93e4eca0030ad63791d5d631052c517b88b3dec1ab83c8a048c91066c17bf7e",
+  "compiler_flags": "-std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror",
+  "parameters": {
+    "max_qd": 6,
+    "max_cells": 64,
+    "max_depth": 8,
+    "max_slabs": 250000
+  },
+  "strips": [
+    {
+      "sid": 1,
+      "mu1_range": [
+        0.0,
+        0.075
+      ],
+      "h_range": [
+        0.15,
+        1.2
+      ],
+      "mu1_hex": [
+        "0000000000000000",
+        "3fb3333333333333"
+      ],
+      "h_hex": [
+        "3fc3333333333333",
+        "3ff3333333333333"
+      ],
+      "nm": 8,
+      "nh": 32,
+      "root_cells": 256,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 1 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip01_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip01_leaves.tsv --expect-strips 1",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 2,
+      "mu1_range": [
+        0.0,
+        0.075
+      ],
+      "h_range": [
+        1.2,
+        4.07
+      ],
+      "mu1_hex": [
+        "0000000000000000",
+        "3fb3333333333333"
+      ],
+      "h_hex": [
+        "3ff3333333333333",
+        "401047ae147ae148"
+      ],
+      "nm": 6,
+      "nh": 32,
+      "root_cells": 192,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 2 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip02_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip02_leaves.tsv --expect-strips 2",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 3,
+      "mu1_range": [
+        0.075,
+        0.15
+      ],
+      "h_range": [
+        0.15,
+        1.2
+      ],
+      "mu1_hex": [
+        "3fb3333333333333",
+        "3fc3333333333333"
+      ],
+      "h_hex": [
+        "3fc3333333333333",
+        "3ff3333333333333"
+      ],
+      "nm": 8,
+      "nh": 32,
+      "root_cells": 256,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 3 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip03_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip03_leaves.tsv --expect-strips 3",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 4,
+      "mu1_range": [
+        0.075,
+        0.15
+      ],
+      "h_range": [
+        1.2,
+        4.0
+      ],
+      "mu1_hex": [
+        "3fb3333333333333",
+        "3fc3333333333333"
+      ],
+      "h_hex": [
+        "3ff3333333333333",
+        "4010000000000000"
+      ],
+      "nm": 6,
+      "nh": 32,
+      "root_cells": 192,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 4 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip04_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip04_leaves.tsv --expect-strips 4",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 5,
+      "mu1_range": [
+        0.15,
+        0.25
+      ],
+      "h_range": [
+        0.164,
+        1.2
+      ],
+      "mu1_hex": [
+        "3fc3333333333333",
+        "3fd0000000000000"
+      ],
+      "h_hex": [
+        "3fc4fdf3b645a1cb",
+        "3ff3333333333333"
+      ],
+      "nm": 8,
+      "nh": 32,
+      "root_cells": 256,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 5 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip05_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip05_leaves.tsv --expect-strips 5",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 6,
+      "mu1_range": [
+        0.15,
+        0.25
+      ],
+      "h_range": [
+        1.2,
+        3.95
+      ],
+      "mu1_hex": [
+        "3fc3333333333333",
+        "3fd0000000000000"
+      ],
+      "h_hex": [
+        "3ff3333333333333",
+        "400f99999999999a"
+      ],
+      "nm": 6,
+      "nh": 32,
+      "root_cells": 192,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 6 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip06_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip06_leaves.tsv --expect-strips 6",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 7,
+      "mu1_range": [
+        0.25,
+        0.35
+      ],
+      "h_range": [
+        0.164,
+        1.2
+      ],
+      "mu1_hex": [
+        "3fd0000000000000",
+        "3fd6666666666666"
+      ],
+      "h_hex": [
+        "3fc4fdf3b645a1cb",
+        "3ff3333333333333"
+      ],
+      "nm": 8,
+      "nh": 32,
+      "root_cells": 256,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 7 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip07_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip07_leaves.tsv --expect-strips 7",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 8,
+      "mu1_range": [
+        0.25,
+        0.35
+      ],
+      "h_range": [
+        1.2,
+        3.65
+      ],
+      "mu1_hex": [
+        "3fd0000000000000",
+        "3fd6666666666666"
+      ],
+      "h_hex": [
+        "3ff3333333333333",
+        "400d333333333333"
+      ],
+      "nm": 6,
+      "nh": 32,
+      "root_cells": 192,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 8 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip08_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip08_leaves.tsv --expect-strips 8",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 9,
+      "mu1_range": [
+        0.35,
+        0.425
+      ],
+      "h_range": [
+        0.224,
+        3.2
+      ],
+      "mu1_hex": [
+        "3fd6666666666666",
+        "3fdb333333333333"
+      ],
+      "h_hex": [
+        "3fccac083126e979",
+        "400999999999999a"
+      ],
+      "nm": 6,
+      "nh": 32,
+      "root_cells": 192,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 9 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip09_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip09_leaves.tsv --expect-strips 9",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 10,
+      "mu1_range": [
+        0.425,
+        0.5
+      ],
+      "h_range": [
+        0.307,
+        3.2
+      ],
+      "mu1_hex": [
+        "3fdb333333333333",
+        "3fe0000000000000"
+      ],
+      "h_hex": [
+        "3fd3a5e353f7ced9",
+        "400999999999999a"
+      ],
+      "nm": 6,
+      "nh": 32,
+      "root_cells": 192,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 10 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip10_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip10_leaves.tsv --expect-strips 10",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 11,
+      "mu1_range": [
+        0.5,
+        0.55
+      ],
+      "h_range": [
+        0.589,
+        3.0
+      ],
+      "mu1_hex": [
+        "3fe0000000000000",
+        "3fe199999999999a"
+      ],
+      "h_hex": [
+        "3fe2d916872b020c",
+        "4008000000000000"
+      ],
+      "nm": 4,
+      "nh": 24,
+      "root_cells": 96,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 11 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip11_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip11_leaves.tsv --expect-strips 11",
+      "status": "deterministic_replay_required"
+    },
+    {
+      "sid": 12,
+      "mu1_range": [
+        0.55,
+        0.65
+      ],
+      "h_range": [
+        0.699,
+        3.0
+      ],
+      "mu1_hex": [
+        "3fe199999999999a",
+        "3fe4cccccccccccd"
+      ],
+      "h_hex": [
+        "3fe65e353f7ced91",
+        "4008000000000000"
+      ],
+      "nm": 6,
+      "nh": 24,
+      "root_cells": 144,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 12 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip12_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip12_leaves.tsv --expect-strips 12",
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip12_leaves.tsv",
+      "archived_sha256": "65710f48908064197fa20c0b6a082a460fcb1a15f717b10828be20558a276f19",
+      "archived_leaves": 198,
+      "archived_cells": 5380,
+      "archived_slabs": 13442721,
+      "min_slack": "2.014693971e-03",
+      "min_slack_leaf": "s12_m01_h09_q3"
+    },
+    {
+      "sid": 13,
+      "mu1_range": [
+        0.65,
+        0.75
+      ],
+      "h_range": [
+        1.449,
+        2.6
+      ],
+      "mu1_hex": [
+        "3fe4cccccccccccd",
+        "3fe8000000000000"
+      ],
+      "h_hex": [
+        "3ff72f1a9fbe76c9",
+        "4004cccccccccccd"
+      ],
+      "nm": 6,
+      "nh": 16,
+      "root_cells": 96,
+      "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 13 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip13_leaves.tsv",
+      "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip13_leaves.tsv --expect-strips 13",
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip13_leaves.tsv",
+      "archived_sha256": "7fecfb6c531b899237bb4d64d935f77d2f4ab5a4f5343017c1a8d0a4616c4bfd",
+      "archived_leaves": 96,
+      "archived_cells": 1025,
+      "archived_slabs": 2940926,
+      "min_slack": "4.379487118e-04",
+      "min_slack_leaf": "s13_m05_h06"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-=== Build and parity verification (2026-12-21T09:07:19Z) ===
+=== Build and parity verification (2026-12-27T08:35:54Z) ===
 Arch: x86_64
 GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 [PASS] stage1_thin_ring_cert.c -O0: FMA=0
@@ -8,7 +8,7 @@ GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 [PASS] stage5_ref24.c -O0: FMA=0
 [PASS] stage5_ref24.c -O2: FMA=0
 [PASS] stage5_ref24.c: zero libm linkage (readelf -d clean)
-[PASS] ref24: -O0 == -O2 byte-identical (sha256=b796d9309e1baab15f5f7f5b0a396c2ee61dec4065b8adebcbc04e343cd2d83c)
+[PASS] ref24: -O0 == -O2 byte-identical (sha256=ca7626d1d656136fe7b37cc777e5ece06baa2705c613eaaa7f1747d579df6fd3)
 [PASS] ref24: output identical to shipped results/stage5_ref24_O0.txt
 [PASS] stage1: output matches shipped results/stage1_thin_ring_cert_O0.txt
 code/build_and_verify.sh: OK
@@ -18,6 +18,7 @@ code/make_figures.py: OK
 code/stage1_newton_probe.c: OK
 code/stage1_thin_ring_cert.c: OK
 code/stage2_hthin_and_outer_cert.c: OK
+code/stage2to4_transcript_audit.py: OK
 code/stage3_compact_core_cert.c: OK
 code/stage4_compact_core_cert.c: OK
 code/stage5_core.h: OK
@@ -25,7 +26,12 @@ code/stage5_cpu_bfs.c: OK
 code/stage5_final_closure_cert.c: OK
 code/stage5_h100.cu: OK
 code/stage5_host_init.h: OK
+code/stage5_leaf_coords.c: OK
+code/stage5_partition_verify.py: OK
+code/stage5_quadtree_driver.py: OK
 code/stage5_ref24.c: OK
+code/stage5_spotcheck.sh: OK
+code/stage5_strip_audit.py: OK
 lean/.gitignore: OK
 lean/AxiomsCheck.lean: OK
 lean/BUILD_LOG.txt: OK
@@ -57,7 +63,10 @@ results/stage2_hthin_and_outer_cert_O0.txt: OK
 results/stage3_compact_core_cert_O0.txt: OK
 results/stage4_compact_core_cert_O0.txt: OK
 results/stage5_ref24_O0.txt: OK
+results/stage5_replay_manifest.json: OK
 results/stage5_spotcheck_O0_eq_O2.txt: OK
+results/stage5_strip12_leaves.tsv: OK
+results/stage5_strip13_leaves.tsv: OK
 results/stage5_strip_summary.txt: OK
 [PASS] sha256sum -c results/SHA256SUMS.txt
 ALL BUILD AND PARITY CHECKS PASSED.
