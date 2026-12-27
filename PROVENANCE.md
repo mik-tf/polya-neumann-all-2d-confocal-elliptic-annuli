@@ -1,6 +1,6 @@
 # Provenance
 
-How each layer of this package was produced and what it covers. Date: 2026-12-21.
+How each layer of this package was produced and what it covers. Date: 2026-12-27 (v1.1).
 
 ## Author and tools
 
@@ -17,7 +17,7 @@ The mathematics, the proof architecture and the choice of theorem are the author
 
 - The Stage 1 certificate and the Stage 5 parity harness are rebuilt and compared by `code/build_and_verify.sh`; its output is `results/build_and_parity.log` and `code/c99_build_check.log`.
 - Stage 2 to 4 certificates were run at `-O0` on a general-purpose Linux x86\_64 host.
-- Stage 5 was run as a distributed CPU sweep of the C99 certifier `code/stage5_final_closure_cert.c` over the nine open strips; the CPU and GPU wavefront drivers are companion code that no theorem depends on. The totals are 14,377 leaves, 816,790 cells, 4,345,116,346 slabs and 491.50 core-hours. A sampled `-O0` versus `-O2` spot-check of the Stage 5 core is in `results/stage5_spotcheck_O0_eq_O2.txt`. It is deterministic and is reproduced byte for byte by `code/stage5_spotcheck.sh`, which rebuilds each leaf box exactly from its quadtree id with `code/stage5_leaf_coords.c` (the naming rule of the distributed sweep driver, which is not shipped); all eleven reach words equal the original spot-check record. An earlier rerun with twelve-digit decimal boxes moved three words by 5, 45 and 19 ulps, every margin positive. The Stage 2 to 4 logs are checked by `code/stage2to4_transcript_audit.py`, not rerun, in the paper gate. A full independent rerun of Stage 2 at `-O0` (gcc 15.2.0, Intel Xeon E5-2640 v2, 3429 s, 2026-12-21) reproduced `results/stage2_hthin_and_outer_cert_O0.txt` byte for byte (SHA-256 34e0f7cbba056c0c02fb34946b7b4a1a4ba79e850f1e54520718a01d9e956680).
+- Stage 5 was originally run as a distributed CPU sweep of the C99 certifier `code/stage5_final_closure_cert.c` over the thirteen strips (totals: 14,377 leaves, 816,790 cells, 4,345,116,346 slabs, 491.50 core-hours). The raw per-leaf transcripts for Strips 1 to 12 from that December 2026 sweep were not preserved on disk. In v1.1, we enforce strict `kr > kt` and outward-rounded `sub(1, del)` arguments to `iacos01` in `code/stage5_final_closure_cert.c`, bundle the deterministic quadtree sweep driver `code/stage5_quadtree_driver.py` and exact IEEE-754/dyadic partition verifier `code/stage5_partition_verify.py`, archive the complete machine-verified 96-leaf dataset for Strip 13 (`results/stage5_strip13_leaves.tsv`), and verify `-O0 == -O2 == UBSan` parity. Independent leaf-by-leaf verification of Strips 1 to 12 requires replaying `code/stage5_quadtree_driver.py` and checking its output with `code/stage5_partition_verify.py`. The Stage 2 to 4 logs are checked by `code/stage2to4_transcript_audit.py`. A full independent rerun of Stage 2 at `-O0` (gcc 15.2.0, Intel Xeon E5-2640 v2, 3429 s, 2026-12-21) reproduced `results/stage2_hthin_and_outer_cert_O0.txt` byte for byte (SHA-256 34e0f7cbba056c0c02fb34946b7b4a1a4ba79e850f1e54520718a01d9e956680).
 - The figures were rendered locally by `code/make_figures.py` (matplotlib, vector PDF). The two PDFs were built with `mdtexpdf convert` on a remote Linux host, because LaTeX is not installed on the authoring machine.
 
 ## Honest limits

@@ -3322,7 +3322,7 @@ static double advance_confocal_outer_scan_v5(double ma, double mb, double ha, do
     iv W_out_c = pt(W_out_box_hi(ma, hb).hi);
     double k_zero = isqrt(divp(pt(1.0), W_out_c)).lo;
     double ko = (ko_start > k_zero) ? ko_start : k_zero;
-    if (ko >= ko_target) return ko;
+    if (ko > ko_target) return ko;
 
     double mu2_lo = dn1(ma + ha), mu2_hi = up1(mb + hb);
     double eps1_lo = eexp(-up1(2.0 * mb)).lo;
@@ -3444,7 +3444,7 @@ static double advance_confocal_outer_scan_v5(double ma, double mb, double ha, do
     long sv_res[512];
 
     long local_slabs = 0;
-    while (ko < ko_target) {
+    while (ko <= ko_target) {
         int force_rr = 0;
     retry_o5:
         ;
@@ -3750,7 +3750,7 @@ static double advance_confocal_outer_scan_v5(double ma, double mb, double ha, do
         int need_sturm = !((double)N_tot > W_cur);
         if (!need_sturm) {
             double kn = isqrt(divp(pt((double)N_tot), W_out_c)).lo;
-            if (kn < ko_target && kn <= up1(ko * 1.000001)) need_sturm = 1;
+            if (kn <= ko_target && kn <= up1(ko * 1.000001)) need_sturm = 1;
         }
         if (need_sturm && nsv > 0) {
             for (int j = 0; j < nsv; j++) {
@@ -3764,7 +3764,7 @@ static double advance_confocal_outer_scan_v5(double ma, double mb, double ha, do
         }
         double knext = isqrt(divp(pt((double)N_tot), W_out_c)).lo;
         while (mul(W_out_c, mul(pt(knext), pt(knext))).hi > (double)N_tot) knext = dn1(knext);
-        if (knext <= up1(ko * 1.000001) && knext < ko_target) {
+        if (knext <= up1(ko * 1.000001) && knext <= ko_target) {
             if (!force_rr && (ko_last_tau < ko || (ko < 220.0 && ko_last_rr < ko && psi_min <= 28.0))) { force_rr = 1; goto retry_o5; }
             break;
         }
@@ -3794,7 +3794,7 @@ static void p5_record_leaf(double ma, double mb, double ha, double hb,
 {
     if (depth > G_STATS.max_depth) G_STATS.max_depth = depth;
     if (kt > G_STATS.max_kt) G_STATS.max_kt = kt;
-    if (leaf_slabs > G_STATS.hard_slabs) {
+    if (leaf_slabs > G_STATS.hard_slabs || (leaf_slabs == G_STATS.hard_slabs && kt > G_STATS.hard_kt)) {
         G_STATS.hard_slabs = leaf_slabs;
         G_STATS.hard_depth = depth;
         G_STATS.hard_ma = ma; G_STATS.hard_mb = mb;
@@ -3833,7 +3833,7 @@ static int cert_box_v5_rec2(double ma, double mb, double ha, double hb,
                 && cert_box_v5_rec2(ma, mb, hm, hb, ko_done, -1.0, q2max, depth + 1, cells, slabs);
         }
     }
-    if (ko_done >= ko_target) {
+    if (ko_done > ko_target) {
         (*cells)++;
         p5_record_leaf(ma, mb, ha, hb, ko_done, ko_target, 0, depth);
         return 1;
@@ -3841,7 +3841,7 @@ static int cert_box_v5_rec2(double ma, double mb, double ha, double hb,
     long s0 = *slabs;
     double kr = advance_confocal_outer_scan_v5(ma, mb, ha, hb, ko_done, ko_target, slabs);
     long ds = *slabs - s0;
-    if (kr >= ko_target) {
+    if (kr > ko_target) {
         (*cells)++;
         p5_record_leaf(ma, mb, ha, hb, kr, ko_target, ds, depth);
         return 1;
@@ -3891,15 +3891,17 @@ static int angular_airy_uniform_c_lo(double q_lo, double del_bot, double del_top
     double d_min = (del_bot < del_top) ? del_bot : del_top;
     iv s2_iv = isqrt(mul(pt(d_min), sub(pt(2.0), pt(d_min))));
     if (!(s2_iv.lo > 0.05)) return 0;
-    iv eta0_lo_iv = mul(pt(0.5), iacos01(pt(dn1(1.0 - del_top))));
-    iv gap_top_lo = mul(pt(0.5), iacos01(pt(dn1(1.0 - del_bot))));
+    iv one_m_top = sub(pt(1.0), pt(del_top));
+    iv one_m_bot = sub(pt(1.0), pt(del_bot));
+    iv eta0_lo_iv = mul(pt(0.5), iacos01(one_m_top));
+    iv gap_top_lo = mul(pt(0.5), iacos01(one_m_bot));
     if (!(eta0_lo_iv.lo > 0.02 && gap_top_lo.lo > 0.02)) return 0;
 
     iv a_lo = mul(pt(4.0), mul(pt(q_lo), pt(s2_iv.lo)));
     iv a13_lo = icbrt(a_lo);
     double k_dec_hi = (del_bot >= 1.0) ? 1.0 : divp(pt(1.0), pt(s2_iv.lo)).hi;
 
-    iv g_eta = sub(isqrt(sub(pt(1.0), mul(pt(0.5), pt(del_top)))), pt(dn1(1.0 - del_top)));
+    iv g_eta = sub(isqrt(sub(pt(1.0), mul(pt(0.5), pt(del_top)))), one_m_top);
     double g_min = (g_eta.lo < 1.0) ? g_eta.lo : 1.0;
     iv p_mid = mul(pt(2.0), mul(pt(q_lo), pt(g_min)));
     if (!(p_mid.lo > 0.0)) return 0;
