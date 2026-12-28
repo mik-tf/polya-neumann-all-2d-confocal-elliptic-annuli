@@ -13,7 +13,7 @@ re-derives every checkable line of the summary:
   * the ALL row equals the column sums / maxima of the 13 rows;
   * the mu1 strips tile [0, 0.75] without gaps, and strips sharing a mu1 range
     abut in h;
-  * the header totals (root cells, sub-leaves, overlap, K_rem, CPU hours) are
+  * the header totals (root cells, sub-leaves, overlap, K_rem, replay status) are
     consistent with the table;
   * the global minimum slack hex words decode to the printed decimals,
     hard_kr > hard_kt, and the same hard_kr hex word appears in the archived
@@ -125,8 +125,8 @@ def main():
     need(overlap == cert_area - open_core and overlap >= 0, "overlap arithmetic")
     k_rem = max(F(0), open_core - cert_area)
     need(k_rem == 0, "K_rem must be zero")
-    cpu = re.search(r": ([\d.]+) core-hours \(([\d.]+) core-seconds\)", hdr("AGGREGATE CPU TIME"))
-    need("%.2f" % (float(F(cpu.group(2))) / 3600.0) == cpu.group(1), "CPU hours != seconds/3600")
+    replay_hdr = hdr("REPLAY ARCHIVE")
+    need("13/13 strips" in replay_hdr, "REPLAY ARCHIVE header must record 13/13 strips")
     sub_leaves = tot["leaves"] - tot["p1"]
 
     sl = hdr("GLOBAL MIN POS SLACK")
@@ -158,7 +158,7 @@ def main():
     out.append("TOTAL CERTIFIED LEAVES: %s" % c(tot["leaves"]))
     out.append("TOTAL ADAPTIVE CELLS  : %s" % c(tot["cells"]))
     out.append("TOTAL FREQUENCY SLABS : %s" % c(tot["slabs"]))
-    out.append(hdr("AGGREGATE CPU TIME"))
+    out.append(replay_hdr)
     out.append(sl)
     out.append("")
     out.append(summ[15])

@@ -4,7 +4,7 @@
   "certifier_source": "code/stage5_final_closure_cert.c",
   "certifier_source_sha256": "9a0127b599ee29c5035a8717e3985e0b5b6664a1559198bff0459be4a54e335c",
   "driver_source": "code/stage5_quadtree_driver.py",
-  "driver_source_sha256": "c049be38f11a51fa46253af9fdd68aa6767f11d9d89d41200ffa18c6571429bd",
+  "driver_source_sha256": "bdec65a370c367aefefd9ec3710eebfdcc23b4b5f2d2b3c70cfdee9c868f0874",
   "verifier_source": "code/stage5_partition_verify.py",
   "verifier_source_sha256": "b93e4eca0030ad63791d5d631052c517b88b3dec1ab83c8a048c91066c17bf7e",
   "compiler_flags": "-std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror",
@@ -38,7 +38,14 @@
       "root_cells": 256,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 1 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip01_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip01_leaves.tsv --expect-strips 1",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip01_leaves.tsv",
+      "archived_sha256": "c0cdbfbf80bb955b56c80b1da6965e754d5d4d8d8eb593ac433008d459af2e32",
+      "archived_leaves": 3439,
+      "archived_cells": 152669,
+      "archived_slabs": 302370870,
+      "min_slack": "5.567134031e-05",
+      "min_slack_leaf": "s01_m03_h24_q01"
     },
     {
       "sid": 2,
@@ -63,7 +70,14 @@
       "root_cells": 192,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 2 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip02_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip02_leaves.tsv --expect-strips 2",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip02_leaves.tsv",
+      "archived_sha256": "2e41fb3b9804e04dba6c6d81375cc90c775e016edc39806a2dc1cf4a9bf35232",
+      "archived_leaves": 30921,
+      "archived_cells": 376143,
+      "archived_slabs": 3267272365,
+      "min_slack": "1.206326488e-06",
+      "min_slack_leaf": "s02_m02_h09_q22023"
     },
     {
       "sid": 3,
@@ -88,7 +102,14 @@
       "root_cells": 256,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 3 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip03_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip03_leaves.tsv --expect-strips 3",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip03_leaves.tsv",
+      "archived_sha256": "9da65f4a2b10178918435df1016434f25926f233a83adfa1526f75052791df5c",
+      "archived_leaves": 1243,
+      "archived_cells": 46493,
+      "archived_slabs": 62277977,
+      "min_slack": "1.515329316e-04",
+      "min_slack_leaf": "s03_m02_h07_q1"
     },
     {
       "sid": 4,
@@ -113,7 +134,14 @@
       "root_cells": 192,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 4 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip04_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip04_leaves.tsv --expect-strips 4",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip04_leaves.tsv",
+      "archived_sha256": "05714faa39fd3d7a2ce717c59600536907626068ca9d2183734378788508177c",
+      "archived_leaves": 6333,
+      "archived_cells": 96748,
+      "archived_slabs": 697348324,
+      "min_slack": "1.979291483e-06",
+      "min_slack_leaf": "s04_m00_h08_q22121"
     },
     {
       "sid": 5,
@@ -138,7 +166,14 @@
       "root_cells": 256,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 5 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip05_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip05_leaves.tsv --expect-strips 5",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip05_leaves.tsv",
+      "archived_sha256": "45d2f4c4309877ebd350e4fefe2443ef750afd8c0bd5a639c2a6cd1d6ea32549",
+      "archived_leaves": 430,
+      "archived_cells": 18191,
+      "archived_slabs": 13822393,
+      "min_slack": "1.835897000e-04",
+      "min_slack_leaf": "s05_m05_h10"
     },
     {
       "sid": 6,
@@ -163,7 +198,14 @@
       "root_cells": 192,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 6 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip06_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip06_leaves.tsv --expect-strips 6",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip06_leaves.tsv",
+      "archived_sha256": "78bc7f4cd28a60290ef64f58ba1d62358642e287738108a723fdef13cba3c761",
+      "archived_leaves": 1233,
+      "archived_cells": 34859,
+      "archived_slabs": 95006918,
+      "min_slack": "1.093983019e-04",
+      "min_slack_leaf": "s06_m01_h10_q23"
     },
     {
       "sid": 7,
@@ -188,7 +230,14 @@
       "root_cells": 256,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 7 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip07_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip07_leaves.tsv --expect-strips 7",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip07_leaves.tsv",
+      "archived_sha256": "74ccf1ed841c802ce2b4014705ad387e4efad3f867ad5e5f394132cbd61ee8b8",
+      "archived_leaves": 709,
+      "archived_cells": 35544,
+      "archived_slabs": 68142230,
+      "min_slack": "6.591530819e-04",
+      "min_slack_leaf": "s07_m03_h18_q01"
     },
     {
       "sid": 8,
@@ -213,7 +262,14 @@
       "root_cells": 192,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 8 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip08_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip08_leaves.tsv --expect-strips 8",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip08_leaves.tsv",
+      "archived_sha256": "d9beefd8610a25a4be78d9c6bff6081d4917357521be2fcc3eb47bc2206fdcc8",
+      "archived_leaves": 1011,
+      "archived_cells": 23685,
+      "archived_slabs": 104756996,
+      "min_slack": "2.373022926e-05",
+      "min_slack_leaf": "s08_m04_h09_q03"
     },
     {
       "sid": 9,
@@ -238,7 +294,14 @@
       "root_cells": 192,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 9 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip09_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip09_leaves.tsv --expect-strips 9",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip09_leaves.tsv",
+      "archived_sha256": "bfb1aa77eb4b9e00b883c864daccbfac0e7f18bad6fc4bc031e2d705629289c8",
+      "archived_leaves": 1338,
+      "archived_cells": 31942,
+      "archived_slabs": 106053857,
+      "min_slack": "1.832020525e-04",
+      "min_slack_leaf": "s09_m01_h18_q2"
     },
     {
       "sid": 10,
@@ -263,7 +326,14 @@
       "root_cells": 192,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 10 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip10_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip10_leaves.tsv --expect-strips 10",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip10_leaves.tsv",
+      "archived_sha256": "a48114dceeba45ef08435081d85eedf5aed490932282e59c8fabd11edaf57b01",
+      "archived_leaves": 501,
+      "archived_cells": 17259,
+      "archived_slabs": 56486681,
+      "min_slack": "7.130827726e-06",
+      "min_slack_leaf": "s10_m02_h18"
     },
     {
       "sid": 11,
@@ -288,7 +358,14 @@
       "root_cells": 96,
       "replay_cmd": "python3 code/stage5_quadtree_driver.py --binary <stage5_bin> --strips 11 --max-qd 6 --max-cells 64 --max-depth 8 --max-slabs 250000 --out results/stage5_strip11_leaves.tsv",
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip11_leaves.tsv --expect-strips 11",
-      "status": "deterministic_replay_required"
+      "status": "archived_and_partition_verified",
+      "archived_tsv": "results/stage5_strip11_leaves.tsv",
+      "archived_sha256": "aae1affa0561012fc3e5de28db243838b01c19f509acc38a5c83626a878b0718",
+      "archived_leaves": 213,
+      "archived_cells": 5979,
+      "archived_slabs": 19089130,
+      "min_slack": "1.824894186e-03",
+      "min_slack_leaf": "s11_m02_h10_q0"
     },
     {
       "sid": 12,

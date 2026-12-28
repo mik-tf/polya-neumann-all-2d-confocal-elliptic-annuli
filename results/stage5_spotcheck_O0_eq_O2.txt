@@ -11,8 +11,8 @@ Strip table in stage5_leaf_coords.c: MATCH
     BOX [0.000000000000,0.000390625000]x[2.077255859375,2.080058593750] ok=1 cells=8 slabs=106081 max_depth=3 max_kt=9760.000000000 hard_kr=9760.001611689(hex=40c3100034cfd46b) hard_kt=9760.000000000(hex=40c3100000000000) nfail=0
 [04/12] PASS | focal_slit_strip1         | s01_m00_h31_q202       | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.000000000000,0.001171875000]x[1.187695312500,1.191796875000] ok=1 cells=16 slabs=66932 max_depth=4 max_kt=4000.000000000 hard_kr=4000.113433006(hex=40af403a13e418bc) hard_kt=4000.000000000(hex=40af400000000000) nfail=0
-[05/12] PASS | lowest_slack_global       | s02_m03_h06_q20003     | O0==O2:True rc_O0=0 rc_O2=0
-    BOX [0.037890625000,0.038281250000]x[1.785771484375,1.788574218750] ok=1 cells=8 slabs=90590 max_depth=3 max_kt=9200.000000000 hard_kr=9200.000005968(hex=40c1f80000320f85) hard_kt=9200.000000000(hex=40c1f80000000000) nfail=0
+[05/12] PASS | lowest_slack_global       | s02_m02_h09_q22023     | O0==O2:True rc_O0=0 rc_O2=0
+    BOX [0.025390625000,0.025781250000]x[2.082861328125,2.085664062500] ok=1 cells=4 slabs=64907 max_depth=2 max_kt=9280.000000000 hard_kr=9280.000001206(hex=40c22000000a1e91) hard_kt=9280.000000000(hex=40c2200000000000) nfail=0
 [06/12] PASS | highest_internal_depth    | s06_m01_h04_q02        | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.166666666667,0.170833333333]x[1.565234375000,1.586718750000] ok=1 cells=45 slabs=91888 max_depth=8 max_kt=3120.000000000 hard_kr=2920.127622625(hex=40a6d04157c0ad67) hard_kt=2920.000000000(hex=40a6d00000000000) nfail=0
 [07/12] PASS | strip4_hardest            | s04_m00_h07_q32133     | O0==O2:True rc_O0=0 rc_O2=0

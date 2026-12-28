@@ -2,7 +2,7 @@
 title: "Neumann Pólya's Conjecture for All Two-Dimensional Confocal Elliptic Annuli"
 description: "All-frequency proof of Neumann Pólya's conjecture for every two-dimensional confocal elliptic annulus, including the focal-slit ellipse with an insulated crack. The proof uses zero-libm outward-rounded C99 interval certificates; a standalone Lean 4 package checks the glue and finite arithmetic, and its master theorem is conditional on typed hypotheses."
 author: "Michaël Perreault"
-date: "2026-12-27"
+date: "2026-12-28"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -22,11 +22,11 @@ Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
 **Abstract.** Let $\Omega(\mu_1, \mu_1 + h)$ be the region between two confocal ellipses with foci $(\pm 1, 0)$, where $\mu_1 \ge 0$ is the inner elliptic radius and $h > 0$ the radial width. For $\mu_1 = 0$ the inner ellipse degenerates to the focal segment $[-1,1] \times \{0\}$, and $\Omega(0, h)$ is the full ellipse with an insulated crack along that segment. We develop an all-frequency five-stage certificate architecture for Neumann Pólya's inequality
 $$N_N(\Omega; k) \;\ge\; \frac{|\Omega|}{4\pi}\, k^2,$$
-where $N_N(\Omega; k)$ counts the Neumann eigenvalues of $-\Delta$ not exceeding $k^2$, the zero mode included. Stage 1 closes thin rings by exact Prüfer-angle counting, and Stages 2 to 4 close the outer and staircase regions via outward-rounded, zero-`libm` C99 interval certificates whose complete raw transcripts are archived and audited. Stage 5 targets the remaining compact core via $13$ overlapping strips; in v1.1 we supply the missing uniform spectral derivations (exact unimodal radial phase loss with both linear and quadratic terms bounded, angular Airy-Prüfer band bounds, and all-higher-frequency Vaaler monotonicity), fix strict reach-vs-target, `acos` rounding, the $2\sqrt{2}$ radial slope denominator, and $\pi/4$-straddling cosine bounds in `code/stage5_final_closure_cert.c` and `code/stage5_core.h`, bundle a strictly deterministic integer-budget quadtree sweep driver (`code/stage5_quadtree_driver.py`), replay manifest (`results/stage5_replay_manifest.json`), and exact IEEE-754 partition verifier (`code/stage5_partition_verify.py`), and archive complete verified leaf datasets for Strip 12 ($198$ leaves) and Strip 13 ($96$ leaves) alongside twelve `-O0 == -O2 == UBSan` spot-checked leaves. Because the raw 14,377-leaf transcript from the December 2026 491.5 core-hour distributed sweep of Strips 1 to 11 was not preserved on disk (and must be replayed under the fixed v1.1 certifier), full machine-verifiable leaf-level certification of Strips 1 to 11 requires replaying `code/stage5_quadtree_driver.py` per `results/stage5_replay_manifest.json`. A standalone Lean 4 package of 63 theorems (no Mathlib) formalizes the geometric identities, separated Neumann count, focal-slit continuity, and exact rational seam cover, with its master theorem conditional on typed hypotheses.
+where $N_N(\Omega; k)$ counts the Neumann eigenvalues of $-\Delta$ not exceeding $k^2$, the zero mode included. Stage 1 closes thin rings by exact Prüfer-angle counting, and Stages 2 to 4 close the outer and staircase regions via outward-rounded, zero-`libm` C99 interval certificates whose complete raw transcripts are archived and audited (in v1.1, Stage 4 is updated with the exact $2\sqrt{2}$ radial slope denominator in `bulk_unimodal_tau_hi` and re-certified byte-identically across `-O0`, `-O2`, and `-O1 -fsanitize=undefined`). Stage 5 closes the remaining compact core via $13$ overlapping strips; in v1.1 we supply the missing uniform spectral derivations (exact unimodal radial phase loss with both linear and quadratic terms bounded, angular Airy-Prüfer band bounds, and all-higher-frequency Vaaler monotonicity), fix strict reach-vs-target, `acos` rounding, the $2\sqrt{2}$ radial slope denominator, and $\pi/4$-straddling cosine bounds in `code/stage5_final_closure_cert.c` and `code/stage5_core.h`, bundle a strictly deterministic integer-budget quadtree sweep driver (`code/stage5_quadtree_driver.py`), replay manifest (`results/stage5_replay_manifest.json`), and exact IEEE-754 partition verifier (`code/stage5_partition_verify.py`), and archive complete machine-verified leaf datasets for ALL $13$ strips ($47{,}665$ leaves, $845{,}917$ adaptive cells, $4{,}809{,}011{,}388$ slabs, `PARTITION_VERIFY_PASS` on every strip) alongside twelve `-O0 == -O2 == UBSan` spot-checked leaves. A standalone Lean 4 package of 63 theorems (no Mathlib) formalizes the geometric identities, separated Neumann count, focal-slit continuity, and exact rational seam cover, with its master theorem conditional on typed hypotheses.
 
 **Keywords.** Pólya's conjecture; Neumann Laplacian; free membrane; Weyl law; confocal elliptic annuli; focal slit; Mathieu functions; Prüfer angle; interval arithmetic; Lean 4.
 
-*Version 1.1, 2026-12-27 (revises Version 1.0.1 of 2026-12-21: fixes Lemma 2.1 periodic index $\lceil m/2\rceil^2$, slit face length wording, and Lemma 2.5 positive-$\mu_1$ scope; supplies explicit uniform spectral derivations for bulk radial phase loss with exact Neumann initial angle and quadratic term, angular Airy-Prüfer bands, all-higher-frequency Vaaler monotonicity, and Stage 2 outer-scaled transfer; fixes strict $k_r > k_t$, outward-rounded `acos` argument, $2\sqrt{2}$ denominator in `bulk_unimodal_tau_hi`, and $\pi/4$-straddling cosine bounds in `stage5_final_closure_cert.c` and `stage5_core.h`; ships a zero-timeout integer-budget deterministic quadtree driver, replay manifest covering Strips 1 to 13, exact partition verifier, and complete certified Strip 12 and Strip 13 leaf archives while stating transparently that Strips 1 to 11 require replaying the bundled driver). DOI: [10.5281/zenodo.25503160](https://doi.org/10.5281/zenodo.25503160). CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 1.1, 2026-12-28 (revises Version 1.0.1 of 2026-12-21: fixes Lemma 2.1 periodic index $\lceil m/2\rceil^2$, slit face length wording, and Lemma 2.5 positive-$\mu_1$ scope; supplies explicit uniform spectral derivations for bulk radial phase loss with exact Neumann initial angle and quadratic term, angular Airy-Prüfer bands, all-higher-frequency Vaaler monotonicity, and Stage 2 outer-scaled transfer; fixes the $2\sqrt{2}$ denominator in `bulk_unimodal_tau_hi` in `stage4_compact_core_cert.c` and re-certifies Stage 4 across `-O0`, `-O2`, and UBSan; fixes strict $k_r > k_t$, outward-rounded `acos` argument, $2\sqrt{2}$ denominator in `bulk_unimodal_tau_hi`, and $\pi/4$-straddling cosine bounds in `stage5_final_closure_cert.c` and `stage5_core.h`; ships a zero-timeout integer-budget deterministic quadtree driver, replay manifest, exact partition verifier, and complete certified leaf archives for all 13 Stage 5 strips). DOI: [10.5281/zenodo.25503160](https://doi.org/10.5281/zenodo.25503160). CC BY 4.0; the accompanying code is MIT-licensed.*
 
 # Introduction and Main Results {#sec.intro}
 
@@ -85,8 +85,8 @@ The proof tiles the half-plane $(\mu_1, h) \in [0, \infty) \times (0, \infty)$ b
 | 1 | thin rings, $h \le 0.023999999$ for all $\mu_1$ (and $h \le 0.054499999$ on $\mu_1 \le 0.10$) | exact radial count, Prüfer angle, 116 $\mu_1$-boxes | 116 | n/a | n/a |
 | 2 | thin band $h \le 0.150499999$, and outer bands $\mu_1 \ge M_{\mathrm{out}}(h)$ up to $h = 5.55$ | quarter-circle left-sum, Vaaler tail, outer monotonicity | 5161 + 142 | 914,962 + 479,427 | 9.738425 |
 | 3 | right wall $\mu_1 \ge 1.20$, top wall $h \ge 5.05$, upper staircase, lower lift | compact-core engine with Riccati turning points | 3205 | 7,481,482 | 4.054925 |
-| 4 | right wall $\mu_1 \ge 0.75$, top wall $h \ge 4.07$, deeper staircase and lift | Airy first-zero turning point, Vaaler-15 tail | 3200 | 7,204,904 | 2.215200 |
-| 5 | the nine strips of Table 15 left in the compact core $[0, 0.75] \times [0.150, 4.070]$ | Airy-Prüfer angular band, adaptive quadtree | 816,790 | 4,345,116,346 | 0 |
+| 4 | right wall $\mu_1 \ge 0.75$, top wall $h \ge 4.07$, deeper staircase and lift | Airy first-zero turning point, Vaaler-15 tail | 3242 | 7,336,824 | 2.215200 |
+| 5 | the nine strips of Table 15 left in the compact core $[0, 0.75] \times [0.150, 4.070]$ | Airy-Prüfer angular band, adaptive quadtree | 845,917 | 4,809,011,388 | 0 |
 
 : Five-stage partition of the parameter half-plane. Cells and slabs are taken from the certificate logs. The values of $K_{\mathrm{rem}}$ are the exact areas recorded in `lean/PolyaNeumannConfocal2D/Manifest.lean` (kernel-checked arithmetic: $9.738425 - 4.054925 = 5.683500$, and $2.215200$ for the open core after Stage 4). In Stage 2 the two numbers are the thin-band cells and the outer-band cells. A slab is one step of the march in outer frequency $k_o$ on which the certificate advances its interval state.
 
@@ -410,17 +410,17 @@ certificate: results/stage4_compact_core_cert_O0.txt
 
 | Block ($\mu_1 \times h$) | Cells | Slabs |
 |---|---|---|
-| $[1.10, 1.20] \times [1.25, 2.80]$ | 109 | 229,518 |
-| $[1.00, 1.10] \times [1.10, 2.80]$ | 168 | 323,178 |
-| $[0.875, 1.00] \times [1.00, 2.10]$ | 205 | 306,072 |
-| $[0.875, 1.00] \times [2.10, 3.20]$ | 74 | 397,752 |
-| $[0.8125, 0.875] \times [0.80, 2.125]$ | 302 | 398,797 |
-| $[0.8125, 0.875] \times [2.125, 3.45]$ | 82 | 477,311 |
-| $[0.75, 0.8125] \times [0.80, 1.68]$ | 257 | 351,172 |
-| $[0.75, 0.8125] \times [1.68, 2.78]$ | 175 | 732,179 |
-| $[0.75, 0.8125] \times [2.78, 3.45]$ | 28 | 218,765 |
+| $[1.10, 1.20] \times [1.25, 2.80]$ | 109 | 235,597 |
+| $[1.00, 1.10] \times [1.10, 2.80]$ | 169 | 329,061 |
+| $[0.875, 1.00] \times [1.00, 2.10]$ | 212 | 313,739 |
+| $[0.875, 1.00] \times [2.10, 3.20]$ | 74 | 401,670 |
+| $[0.8125, 0.875] \times [0.80, 2.125]$ | 306 | 410,034 |
+| $[0.8125, 0.875] \times [2.125, 3.45]$ | 82 | 483,499 |
+| $[0.75, 0.8125] \times [0.80, 1.68]$ | 257 | 366,056 |
+| $[0.75, 0.8125] \times [1.68, 2.78]$ | 176 | 746,175 |
+| $[0.75, 0.8125] \times [2.78, 3.45]$ | 28 | 218,736 |
 
-: Stage 4 Section 1, right wall $\mu_1 \in [0.75, 1.20]$: $1400$ cells, $3{,}434{,}744$ slabs.
+: Stage 4 Section 1, right wall $\mu_1 \in [0.75, 1.20]$: $1413$ cells, $3{,}504{,}567$ slabs.
 
 The second section of Stage 4 is the top wall, again with the focal slit included.
 
@@ -437,25 +437,25 @@ The third section of Stage 4 is the deep upper staircase.
 | Block ($\mu_1 \times h$) | Cells | Slabs |
 |---|---|---|
 | $[0.15, 0.25] \times [3.95, 5.05]$ | 15 | 150,195 |
-| $[0.25, 0.35] \times [3.65, 4.85]$ | 28 | 390,622 |
-| $[0.35, 0.50] \times [3.20, 4.35]$ | 50 | 566,112 |
-| $[0.50, 0.65] \times [3.00, 4.00]$ | 43 | 460,596 |
-| $[0.65, 0.75] \times [2.60, 3.80]$ | 78 | 707,409 |
+| $[0.25, 0.35] \times [3.65, 4.85]$ | 28 | 391,302 |
+| $[0.35, 0.50] \times [3.20, 4.35]$ | 51 | 572,525 |
+| $[0.50, 0.65] \times [3.00, 4.00]$ | 43 | 464,088 |
+| $[0.65, 0.75] \times [2.60, 3.80]$ | 78 | 712,527 |
 
-: Stage 4 Section 3, deep upper staircase on $\mu_1 \in [0.15, 0.75]$: $214$ cells, $2{,}274{,}934$ slabs.
+: Stage 4 Section 3, deep upper staircase on $\mu_1 \in [0.15, 0.75]$: $215$ cells, $2{,}290{,}637$ slabs.
 
 The fourth section of Stage 4 is the lower lift.
 
 | Block ($\mu_1 \times h$) | Cells | Slabs |
 |---|---|---|
-| $[0.65, 0.75] \times [0.75, 1.45]$ | 867 | 997,638 |
-| $[0.55, 0.65] \times [0.38, 0.70]$ | 416 | 166,481 |
-| $[0.50, 0.55] \times [0.38, 0.59]$ | 200 | 78,728 |
-| $[0.425, 0.50] \times [0.22, 0.308]$ | 84 | 13,249 |
+| $[0.65, 0.75] \times [0.75, 1.45]$ | 881 | 1,030,767 |
+| $[0.55, 0.65] \times [0.38, 0.70]$ | 425 | 174,527 |
+| $[0.50, 0.55] \times [0.38, 0.59]$ | 205 | 82,580 |
+| $[0.425, 0.50] \times [0.22, 0.308]$ | 84 | 14,616 |
 
-: Stage 4 Section 4, lower lift on $\mu_1 \in [0.425, 0.75]$: 1567 cells, 1,256,096 slabs.
+: Stage 4 Section 4, lower lift on $\mu_1 \in [0.425, 0.75]$: 1595 cells, 1,302,490 slabs.
 
-Altogether Stage 4 certifies $21$ blocks, $3200$ cells and $7{,}204{,}904$ slabs, with `NFAIL = 0`, `ALL_H_CLOSED_ABOVE_MU1` $= 0.75$ and `ALL_MU1_CLOSED_ABOVE_H` $= 4.07$. The compact remainder is the union of nine strips, listed in Table 15 as $\mu_1$ interval against the open $h$ interval.
+Altogether Stage 4 certifies $21$ blocks, $3242$ cells and $7{,}336{,}824$ slabs, with `NFAIL = 0`, `ALL_H_CLOSED_ABOVE_MU1` $= 0.75$ and `ALL_MU1_CLOSED_ABOVE_H` $= 4.07$, verified byte-identically across `-O0`, `-O2`, and `-O1 -fsanitize=undefined` with `FMA=0`, `hwsqrt=0`, `x87=0`, and `libm=0`. The compact remainder is the union of nine strips, listed in Table 15 as $\mu_1$ interval against the open $h$ interval.
 
 | Strip | $\mu_1$ | open $h$ interval |
 |---|---|---|
@@ -481,12 +481,12 @@ Before summarizing the Stage 5 cover, we derive explicitly the three uniform spe
 
 1. **Unimodal bulk radial phase loss (`0.6405 * w_max`, `bulk_unimodal_tau_hi`).** On an oscillatory radial interval $[\mu_1, \mu_2]$ where $p(\mu) = 2q\cosh 2\mu - b > 0$ ($q = \frac{1}{4}\varepsilon_2 k_o^2$), the scaled Prüfer angle $\tilde\theta$ defined by $M = p^{-1/4}\tilde\rho\cos\tilde\theta$, $M' = -p^{1/4}\tilde\rho\sin\tilde\theta$ has exact Neumann initial angle $\tilde\theta(\mu_1) = 0 \pmod{\pi}$ (since $M'(\mu_1) = 0$ and $M(\mu_1) > 0$, so $N_{\mathrm{rad}} = \lfloor \tilde\theta(\mu_2)/\pi \rfloor + 1$) and satisfies
    $$\tilde\theta'(\mu) = \sqrt{p(\mu)}\bigl(1 - w(\mu)\sin 2\tilde\theta(\mu)\bigr), \qquad w(\mu) := \frac{p'(\mu)}{4 p(\mu)^{3/2}} = \frac{\sinh 2\mu}{2\sqrt{2q}\,(\cosh 2\mu - \alpha)^{3/2}} \ge 0,$$
-   with $\alpha := b/(2q) = \beta_{\mathrm{out}}/\varepsilon_2$. In the variable $X = \cosh 2\mu \ge 1$, differentiating $\sqrt{X^2 - 1}/(X - \alpha)^{3/2}$ yields $X^2 + 2\alpha X - 3 = 0$, whose unique root in $[1, \infty)$ is $X_s = -\alpha + \sqrt{\alpha^2 + 3}$ when $\alpha < 1$ (and no root in $[1, \infty)$ when $\alpha \ge 1$). Thus $w(\mu)$ is unimodal on $[\mu_1, \mu_2]$ with maximum attained at $X_u := \max(X_1, X_s)$ ($X_1 = \cosh 2\mu_1$) and bounded above by $w_{\max} := \frac{\sqrt{X_u^2 - 1}}{2\sqrt{2q}\,(X_u - \alpha)^{3/2}}$. Whenever $w_{\max} < 0.95 < 1$, we have $\tilde\theta' > 0$, so changing variables to $\tilde\theta \in [0, \Theta]$ ($\Theta := \tilde\theta(\mu_2)$) and writing $\frac{1}{1 - w\sin 2\tilde\theta} - 1 = w\sin 2\tilde\theta + \frac{w^2\sin^2 2\tilde\theta}{1 - w\sin 2\tilde\theta}$ gives the exact phase-loss decomposition
+   with $\alpha := b/(2q) = \beta_{\mathrm{out}}/\varepsilon_2$. In the variable $X = \cosh 2\mu \ge 1$ (with $X > \alpha$ by positivity $p(\mu) > 0$), differentiating $\sqrt{X^2 - 1}/(X - \alpha)^{3/2}$ yields $X^2 + 2\alpha X - 3 = 0$, whose unique root in $(\max(1, \alpha), \infty)$ is $X_s = -\alpha + \sqrt{\alpha^2 + 3}$ when $\alpha < 1$, and no root in $(\alpha, \infty)$ when $\alpha \ge 1$ (for $\alpha = 1$ the quadratic root $X = 1$ is excluded by $p(\mu) > 0$, i.e. $X > 1$). Thus $w(\mu)$ is unimodal on $[\mu_1, \mu_2]$, and on the extended half-line $[\mu_1, \infty)$ ($X \in [X_1, \infty)$, $X_1 = \cosh 2\mu_1$) its maximum is attained at $X_u := \max(X_1, X_s)$ and equals $w_{\max} := \frac{\sqrt{X_u^2 - 1}}{2\sqrt{2q}\,(X_u - \alpha)^{3/2}}$, which therefore upper-bounds $\max_{\mu \in [\mu_1, \mu_2]} w(\mu)$. Whenever $w_{\max} < 0.95 < 1$, we have $\tilde\theta' > 0$, so changing variables to $\tilde\theta \in [0, \Theta]$ ($\Theta := \tilde\theta(\mu_2)$) and writing $\frac{1}{1 - w\sin 2\tilde\theta} - 1 = w\sin 2\tilde\theta + \frac{w^2\sin^2 2\tilde\theta}{1 - w\sin 2\tilde\theta}$ gives the exact phase-loss decomposition
    $$\int_{\mu_1}^{\mu_2} \sqrt{p}\, d\mu - \Theta \;=\; \int_0^{\Theta} w(\tilde\theta)\sin 2\tilde\theta\, d\tilde\theta \;+\; \int_0^{\Theta} \frac{w(\tilde\theta)^2\sin^2 2\tilde\theta}{1 - w(\tilde\theta)\sin 2\tilde\theta}\, d\tilde\theta.$$
    Both terms must be upper-bounded with their exact signs (the quadratic term is nonnegative and increases the loss). For the linear term, because $w \ge 0$ is unimodal, every superlevel set $\{w \ge t\} \subset [0, \Theta]$ is a single interval $[a_t, b_t]$ on which $\int_{a_t}^{b_t}\sin 2\theta\, d\theta = \frac{1}{2}(\cos 2a_t - \cos 2b_t) \le 1$, so layer-cake integration yields $\int_0^{\Theta} w(\tilde\theta)\sin 2\tilde\theta\, d\tilde\theta \le w_{\max}$. For the positive quadratic term, changing variables back to $\mu$ cancels $1 - w\sin 2\tilde\theta$ identically via $d\tilde\theta / (1 - w\sin 2\tilde\theta) = \sqrt{p}\, d\mu$:
    $$\int_0^{\Theta} \frac{w^2\sin^2 2\tilde\theta}{1 - w\sin 2\tilde\theta}\, d\tilde\theta \;=\; \int_{\mu_1}^{\mu_2} w(\mu)^2\sqrt{p(\mu)}\sin^2(2\tilde\theta(\mu))\, d\mu \;\le\; \int_{X_1}^{\infty} \frac{\sqrt{X^2 - 1}}{8\sqrt{2q}\,(X - \alpha)^{5/2}}\, dX.$$
    When $\alpha \in [-1, 1)$ (every Mathieu eigenvalue satisfies $b \ge -2q$, hence $\alpha \ge -1$), splitting at $X_u = \max(X_1, X_s)$ gives: (i) on $[X_1, X_u]$, $\int_{X_1}^{X_u} \frac{w(X)}{4(X - \alpha)}\, dX \le \frac{w_{\max}}{4}\ln\frac{X_s - \alpha}{1 - \alpha} \le \frac{\ln 2}{4}\, w_{\max}$ because $X_s - \alpha \le 2(1 - \alpha) \iff \alpha^2 \le 1$; and (ii) on $[X_u, \infty)$, the ratio $g(X) := \frac{X^2 - 1}{(X - \alpha)^2}$ has derivative $g'(X) = \frac{2(1 - \alpha X)}{(X - \alpha)^3}$ and satisfies $g(X) \le 2 g(X_u)$ for all $X \ge X_u$: for $\alpha \le 0$, $g$ increases on $[1, \infty)$ to $\sup g = 1$ while $2 g(X_s) - 1 = \frac{1 - \alpha^2}{(X_s - \alpha)^2} \ge 0$, so $g(X) \le 1 \le 2 g(X_s) \le 2 g(X_u)$; for $\alpha \in (0, 1)$, $g$ increases on $[1, 1/\alpha]$ to its maximum $g(1/\alpha) = \frac{1}{1 - \alpha^2}$ and decreases on $[1/\alpha, \infty)$, and at $X_s$ we have $2(1 - \alpha^2) g(X_s) - 1 = \frac{1 - 5\alpha^2 - 4\alpha^4 + 4\alpha^3\sqrt{\alpha^2 + 3}}{(X_s - \alpha)^2} \ge 0$ (manifestly positive for $\alpha^2 < 1/8$ since $1 - 5\alpha^2 - 4\alpha^4 > 5/16$, and nonnegative for $\alpha^2 \ge 1/8$ since $16\alpha^6(\alpha^2 + 3) - (4\alpha^4 + 5\alpha^2 - 1)^2 = (\alpha^2 - 1)^2(8\alpha^2 - 1) \ge 0$), so $g(X) \le 2 g(X_s) \le 2 g(X_u)$ when $X_u \le 1/\alpha$ and $g(X) \le g(X_u) \le 2 g(X_u)$ when $X_u > 1/\alpha$. Hence $\sqrt{X^2 - 1} \le \sqrt{2}\,\frac{X - \alpha}{X_u - \alpha}\sqrt{X_u^2 - 1}$ on $[X_u, \infty)$, and the tail integral is at most $\frac{\sqrt{2}}{2}\, w_{\max}$. Combining linear and quadratic bounds gives
-   $$\frac{\Theta}{\pi} \;\ge\; \frac{1}{\pi}\int_{\mu_1}^{\mu_2} \sqrt{p}\, d\mu - \frac{1 + \frac{\ln 2}{4} + \frac{\sqrt{2}}{2}}{\pi}\, w_{\max} \;\ge\; \frac{1}{\pi}\int_{\mu_1}^{\mu_2} \sqrt{p}\, d\mu - \frac{2}{\pi}\, w_{\max}, \qquad \frac{1 + \frac{\ln 2}{4} + \frac{\sqrt{2}}{2}}{\pi} = 0.598548\dots < \frac{2}{\pi} = 0.636619\dots < 0.6405.$$
+   $$\frac{\Theta}{\pi} \;\ge\; \frac{1}{\pi}\int_{\mu_1}^{\mu_2} \sqrt{p}\, d\mu - \frac{1 + \frac{\ln 2}{4} + \frac{\sqrt{2}}{2}}{\pi}\, w_{\max} \;\ge\; \frac{1}{\pi}\int_{\mu_1}^{\mu_2} \sqrt{p}\, d\mu - \frac{2}{\pi}\, w_{\max}, \qquad \frac{1 + \frac{\ln 2}{4} + \frac{\sqrt{2}}{2}}{\pi} \approx 0.598548 < \frac{2}{\pi} \approx 0.636620 < 0.6405.$$
    When $\beta_{\mathrm{out}} \ge \varepsilon_2$ (so $\alpha_0 := \beta_{\mathrm{out}}/\varepsilon_2 \ge 1$ and $X_1 > \alpha_0$, with $p(\mu_1) = \frac{1}{2} k_o^2(\beta_{\mathrm{in}} - \beta_{\mathrm{out}}) > 0$ and $p'(\mu_1) = \frac{1}{2} k_o^2\rho^2(1 - \varepsilon_1^2)$), $w(\mu)$ is strictly decreasing on $[\mu_1, \mu_2]$ with exact maximum $w_1 = w(\mu_1) = \frac{\rho^2(1 - \varepsilon_1^2)}{2\sqrt{2}\, k_o\,(\beta_{\mathrm{in}} - \beta_{\mathrm{out}})^{3/2}}$; for all $X \ge X_1 > \alpha_0 \ge 1$, $g'(X) = \frac{2(1 - \alpha_0 X)}{(X - \alpha_0)^3} < 0$ gives $g(X) \le g(X_1)$ and quadratic integral $\le \frac{1}{2} w_1$, so total phase loss is at most $(1 + \frac{1}{2}) w_1 = \frac{3}{2} w_1$ (hence $\frac{3}{2\pi} w_1$). For any $\beta \le \beta_{\mathrm{out}}$, $p(\mu; b) \ge p(\mu; b_{\mathrm{out}}) > 0$ pointwise with unchanged $p'(\mu)$, so $w(\mu; \beta) \le w(\mu; \beta_{\mathrm{out}}) \le w_1$ (keeping the unimodal linear term $\le w_1$) and $X - \alpha(\beta) \ge X - \alpha_0$ pointwise on $[X_1, \infty)$ (keeping the quadratic integral $\le \frac{1}{2} w_1$), so the same bound $\frac{3}{2\pi} w_1$ holds uniformly for every $\beta \le \beta_{\mathrm{out}}$, matching `bulk_unimodal_tau_hi` exactly.
 
 2. **Angular Airy-Prüfer band bound (`angular_airy_band_c_lo`, `angular_airy_uniform_c_lo`).** Fix a signed band $\alpha = b/(2q) \in [a_l, a_h] \subset (-1, 1)$ with $a_l \ge 0$ or $a_h \le 0$ and $q \ge q_{\mathrm{lo}} > 2$. The quarter-period Mathieu potential $u(\eta) = 2q(\cos 2\eta_0 - \cos 2\eta)$ has its unique turning point at $\eta_0 = \frac{1}{2}\arccos\alpha \in (0, \pi/2)$ with slope $a := u'(\eta_0) = 4q\sin 2\eta_0 > 0$. On the evanescent interval $[0, \eta_0]$, comparison against the constant-coefficient hyperbolic barrier at the midpoint $\eta_0/2$ (using $\cos\eta_0 - \cos 2\eta_0 \ge g_{\min} > 0$) bounds the logarithmic derivative at $\eta_0$ by $r_{\mathrm{norm}} \le 0.730\, k_{\mathrm{dec}}^{1/3} + 2 g_{\mathrm{lo}}/(\sinh(g_{\mathrm{lo}}\eta_0) a^{1/3})$. On $[\eta_0, \eta_0 + s_{\max}]$, writing $\eta = \eta_0 + s$ and $u(\eta_0 + s) = a s\,\chi(s)$ with explicit two-sided trigonometric bounds $\chi_{\mathrm{lo}} \le \chi(s) \le \chi_{\mathrm{hi}}$ (where $\chi(s) = \frac{\sin s}{s}\frac{\sin(2\eta_0 + s)}{\sin 2\eta_0}$), Sturm comparison against the constant-slope Airy equation $y'' + \chi_{\mathrm{lo}} a s\, y = 0$ (rescaled to $x = (\chi_{\mathrm{lo}} a)^{1/3} s$) locates a certified first zero $s_z \le x_z / (\chi_{\mathrm{lo}} a)^{1/3} \le s_{\max}$ with exact action $\int_{\eta_0}^{\eta_0 + s_z} \sqrt{u}\, d\eta \le A_z := \sqrt{\chi_{\mathrm{hi}}/\chi_{\mathrm{lo}}}\,\frac{2}{3} x_z^{3/2}$. On the remaining strictly oscillatory interval $[\eta_0 + s_z, \pi/2]$, the modified Prüfer equation with monotone $u'$ gives phase loss at most $E_z = E_{z,1} + E_{z,2} = \frac{1}{24 c_u^{3/2}} + \frac{1}{4 c_u (16\sin^2 2\eta_0)^{1/3} q^{1/6}}$. Combining the four quarter-period Mathieu classes yields the uniform band lower bound
@@ -505,7 +505,7 @@ Stage 5 covers the nine strips of Table 15 by thirteen overlapping strips of the
 \begin{theorem}[Stage 5]
 ```
 
-*Under the deterministic Stage 5 interval certifier `code/stage5_final_closure_cert.c`, inequality (1.1) holds for all $k \ge 0$ on every leaf certified with `ok=1` and strict $k_r > k_t$. In the v1.1 repository archive, Strip 12 ($[0.550, 0.650] \times [0.699, 3.000]$, $198$ leaves, $5{,}380$ adaptive cells, $13{,}442{,}721$ slabs, min slack $+2.015 \times 10^{-3}$), Strip 13 ($[0.650, 0.750] \times [1.449, 2.600]$, $96$ leaves, $1{,}025$ adaptive cells, $2{,}940{,}926$ slabs, min slack $+4.379 \times 10^{-4}$), and twelve representative hardest/tightest leaves across Strips 1 to 13 are completely certified with the fixed v1.1 binary, archived, and partition-verified (`results/stage5_strip12_leaves.tsv`, `results/stage5_strip13_leaves.tsv`, `results/stage5_spotcheck_O0_eq_O2.txt`), with an exact deterministic replay manifest covering all thirteen strips (`results/stage5_replay_manifest.json`). The full $14{,}377$-leaf summary of Tables 16 and 17 records the December 2026 distributed sweep ($491.50$ core-hours) whose raw per-leaf transcripts for Strips 1 to 11 were not preserved on disk and require replaying `code/stage5_quadtree_driver.py` under the fixed v1.1 certifier for independent leaf-by-leaf verification.*
+*Under the deterministic Stage 5 interval certifier `code/stage5_final_closure_cert.c`, inequality (1.1) holds for all $k \ge 0$ across all thirteen overlapping strips covering the compact remainder of Stage 4 (`results/stage5_strip01_leaves.tsv` through `results/stage5_strip13_leaves.tsv`). In the v1.1 archive, all $2{,}512$ root parent cells ($1{,}247$ direct and $1{,}265$ exact $2 \times 2$ quadtree parents producing $46{,}418$ sub-leaves, for $47{,}665$ leaves, $845{,}917$ adaptive cells, and $4{,}809{,}011{,}388$ frequency slabs in total) are certified with `ok=1` and strict $k_r > k_t$, archived leaf-by-leaf, and verified with `code/stage5_partition_verify.py` (`PARTITION_VERIFY_PASS`, zero gaps, zero overlaps, zero failed leaves, global minimum slack $+1.206 \times 10^{-6}$ at `s02_m02_h09_q22023`), alongside twelve `-O0 == -O2 == UBSan` spot-checked leaves (`results/stage5_spotcheck_O0_eq_O2.txt`) and the complete replay manifest (`results/stage5_replay_manifest.json`).*
 
 ```{=latex}
 \end{theorem}
@@ -514,57 +514,57 @@ Stage 5 covers the nine strips of Table 15 by thirteen overlapping strips of the
 <!-- statement
 id: thm-6
 label: PROVED
-certificate: results/stage5_strip12_leaves.tsv, results/stage5_strip13_leaves.tsv, results/stage5_replay_manifest.json, results/stage5_strip_summary.txt, results/stage5_spotcheck_O0_eq_O2.txt
+certificate: results/stage5_strip01_leaves.tsv, results/stage5_strip02_leaves.tsv, results/stage5_strip03_leaves.tsv, results/stage5_strip04_leaves.tsv, results/stage5_strip05_leaves.tsv, results/stage5_strip06_leaves.tsv, results/stage5_strip07_leaves.tsv, results/stage5_strip08_leaves.tsv, results/stage5_strip09_leaves.tsv, results/stage5_strip10_leaves.tsv, results/stage5_strip11_leaves.tsv, results/stage5_strip12_leaves.tsv, results/stage5_strip13_leaves.tsv, results/stage5_replay_manifest.json, results/stage5_strip_summary.txt, results/stage5_spotcheck_O0_eq_O2.txt
 -->
 
 *Proof of Theorem 6.* The certified quantity on a cell is a reach $k_r$, the largest frequency up to which the interval count of the Neumann modes exceeds the Weyl upper bound, together with a target $k_t$ above which an analytic tail takes over: a Vaaler tail of degree $N \in \{1, 2, 3, 7, 15\}$ selected per cell. A cell is closed if and only if $k_r > k_t$ in outward-rounded arithmetic. The adaptive outer mesh `MY_OUT` takes values in $\{64, 128, 192\}$, because a fixed value of $64$ meets an $O(1/64^2)\,k_o^2$ trapezoid floor near $k_o \approx 3880$. The multi-degree Vaaler choice reduces the worst-case target from above $20{,}300$ to at most $10{,}160$.
 
 | Strip | $\mu_1$ | $h$ | Area | Direct/split | Leaves |
 |--------|----------------|----------------|------------|------------|----------|
-| 1 | $[0, 0.075]$ | $[0.150, 1.200]$ | 0.078750 | 167/89 | 976 |
-| 2 | $[0, 0.075]$ | $[1.200, 4.070]$ | 0.215250 | 89/103 | 8541 |
-| 3 | $[0.075, 0.150]$ | $[0.150, 1.200]$ | 0.078750 | 255/1 | 289 |
-| 4 | $[0.075, 0.150]$ | $[1.200, 4.000]$ | 0.210000 | 100/92 | 2226 |
-| 5 | $[0.150, 0.250]$ | $[0.164, 1.200]$ | 0.103600 | 256/0 | 256 |
-| 6 | $[0.150, 0.250]$ | $[1.200, 3.950]$ | 0.275000 | 154/38 | 363 |
-| 7 | $[0.250, 0.350]$ | $[0.164, 1.200]$ | 0.103600 | 256/0 | 256 |
-| 8 | $[0.250, 0.350]$ | $[1.200, 3.650]$ | 0.245000 | 145/47 | 423 |
-| 9 | $[0.350, 0.425]$ | $[0.224, 3.200]$ | 0.223200 | 136/56 | 420 |
-| 10 | $[0.425, 0.500]$ | $[0.307, 3.200]$ | 0.216975 | 168/24 | 291 |
-| 11 | $[0.500, 0.550]$ | $[0.589, 3.000]$ | 0.120550 | 96/0 | 96 |
-| 12 | $[0.550, 0.650]$ | $[0.699, 3.000]$ | 0.230100 | 144/0 | 144 |
+| 1 | $[0, 0.075]$ | $[0.150, 1.200]$ | 0.078750 | 8/248 | 3439 |
+| 2 | $[0, 0.075]$ | $[1.200, 4.070]$ | 0.215250 | 74/118 | 30,921 |
+| 3 | $[0.075, 0.150]$ | $[0.150, 1.200]$ | 0.078750 | 60/196 | 1243 |
+| 4 | $[0.075, 0.150]$ | $[1.200, 4.000]$ | 0.210000 | 82/110 | 6333 |
+| 5 | $[0.150, 0.250]$ | $[0.164, 1.200]$ | 0.103600 | 198/58 | 430 |
+| 6 | $[0.150, 0.250]$ | $[1.200, 3.950]$ | 0.275000 | 108/84 | 1233 |
+| 7 | $[0.250, 0.350]$ | $[0.164, 1.200]$ | 0.103600 | 132/124 | 709 |
+| 8 | $[0.250, 0.350]$ | $[1.200, 3.650]$ | 0.245000 | 113/79 | 1011 |
+| 9 | $[0.350, 0.425]$ | $[0.224, 3.200]$ | 0.223200 | 86/106 | 1338 |
+| 10 | $[0.425, 0.500]$ | $[0.307, 3.200]$ | 0.216975 | 107/85 | 501 |
+| 11 | $[0.500, 0.550]$ | $[0.589, 3.000]$ | 0.120550 | 57/39 | 213 |
+| 12 | $[0.550, 0.650]$ | $[0.699, 3.000]$ | 0.230100 | 126/18 | 198 |
 | 13 | $[0.650, 0.750]$ | $[1.449, 2.600]$ | 0.115100 | 96/0 | 96 |
-| Total |  |  | 2.215875 | 2062/450 | 14,377 |
+| Total |  |  | 2.215875 | 1247/1265 | 47,665 |
 
-: Stage 5 strips: geometry. "Direct/split" counts root parent cells closed directly or split into sub-leaves ($450$ roots give $12{,}315$ sub-leaves, so there are $2062 + 12{,}315 = 14{,}377$ leaf boxes).
+: Stage 5 strips: geometry. "Direct/split" counts root parent cells closed directly or split into sub-leaves ($1265$ roots give $46{,}418$ sub-leaves, so there are $1247 + 46{,}418 = 47{,}665$ leaf boxes).
 
 Table 16 records the geometry of the thirteen strips. Table 17 gives, for the same strips, the number of cells and slabs and the depth and target reached.
 
 | Strip | Cells | Slabs | QD/D | max $k_t$ |
 |--------|------------|------------------|--------|----------|
-| 1 | 153,668 | 304,007,838 | 4/11 | 4840 |
-| 2 | 351,421 | 2,872,434,569 | 6/10 | 10160 |
-| 3 | 45,756 | 61,350,119 | 3/10 | 3960 |
-| 4 | 94,635 | 642,534,044 | 5/11 | 10160 |
-| 5 | 17,388 | 13,225,026 | 0/8 | 2000 |
-| 6 | 34,215 | 91,147,806 | 3/13 | 9520 |
-| 7 | 35,107 | 67,273,236 | 0/9 | 4240 |
-| 8 | 23,365 | 101,675,580 | 3/9 | 9200 |
-| 9 | 31,926 | 102,300,687 | 2/10 | 5760 |
-| 10 | 17,117 | 55,211,400 | 2/9 | 5440 |
-| 11 | 5910 | 18,162,152 | 0/8 | 5280 |
-| 12 | 5280 | 12,909,621 | 0/8 | 4948.74 |
-| 13 | 1002 | 2,884,268 | 0/5 | 4360 |
-| Total | 816,790 | 4,345,116,346 | 6/13 | 10160 |
+| 1 | 152,669 | 302,370,870 | 3/7 | 4840 |
+| 2 | 376,143 | 3,267,272,365 | 6/6 | 10160 |
+| 3 | 46,493 | 62,277,977 | 2/6 | 3960 |
+| 4 | 96,748 | 697,348,324 | 5/8 | 10160 |
+| 5 | 18,191 | 13,822,393 | 1/6 | 2000 |
+| 6 | 34,859 | 95,006,918 | 4/8 | 9520 |
+| 7 | 35,544 | 68,142,230 | 2/6 | 4240 |
+| 8 | 23,685 | 104,756,996 | 2/7 | 9200 |
+| 9 | 31,942 | 106,053,857 | 2/6 | 5760 |
+| 10 | 17,259 | 56,486,681 | 2/6 | 5440 |
+| 11 | 5979 | 19,089,130 | 1/6 | 5120 |
+| 12 | 5380 | 13,442,721 | 1/7 | 4948.74 |
+| 13 | 1025 | 2,940,926 | 0/5 | 4360 |
+| Total | 845,917 | 4,809,011,388 | 6/8 | 10160 |
 
 : Stage 5 strips: certificate effort. QD/D gives the maximal quadtree level and the maximal adaptive depth, and $k_t$ is the largest target frequency.
 
 
-The thirteen strips cover the nine Stage 4 strips with a strict overlap of $2.215875 - 2.215200 = 0.000675$, so the compact remainder drops from $2.215200$ to $0$. There are no failures: $\texttt{NFAIL} = 0$. The whole certification costs $491.50$ core-hours ($1{,}769{,}402.6$ core-seconds).
+The thirteen strips cover the nine Stage 4 strips with a strict overlap of $2.215875 - 2.215200 = 0.000675$, so the compact remainder drops from $2.215200$ to $0$. There are no failures: $\texttt{NFAIL} = 0$.
 
-**Tightest cell.** The smallest positive slack over all cells is $+5.968 \times 10^{-6}$, at the cell `s02_m03_h06_q20003` with reach $k_r = 9200.000005968$ (hex `40c1f80000320f85`) against the target $k_t = 9200.000000000$ (hex `40c1f80000000000`). The margin is small in decimal terms, but it is positive in the outward-rounded arithmetic, where every operation is rounded in the safe direction, and so it is a valid certificate.
+**Tightest cell.** The smallest positive slack over all $47{,}665$ leaves is $+1.206 \times 10^{-6}$, at the leaf `s02_m02_h09_q22023` with reach $k_r = 9280.000001206$ (hex `40c22000000a1e91`) against the target $k_t = 9280.000000000$ (hex `40c2200000000000`). The margin is small in decimal terms, but it is positive in the outward-rounded arithmetic, where every operation is rounded in the safe direction, and so it is a valid certificate.
 
-**Reproducibility spot-check, deterministic driver, and Strip 12/13 leaf archives.** Twelve cells, chosen among the deepest, slowest and tightest across Strips 1 to 13, were rerun under the fixed v1.1 certifier at `-O0`, `-O2`, and `-O1 -fsanitize=undefined` and agree bit for bit (`nfail = 0`, zero UBSan diagnostics). Table 18 lists them, with the post-fix hex words archived in `results/stage5_spotcheck_O0_eq_O2.txt`; all four Strip 1 and Strip 2 cells (including the global minimum slack leaf `s02_m03_h06_q20003`, $k_r - k_t = 5.968 \times 10^{-6}$) remain bit-for-bit identical to the December 2026 sweep, while higher-$\mu_1$ cells reflect the sharper $2\sqrt{2}$ denominator in `bulk_unimodal_tau_hi` and close cleanly with strict $k_r > k_t$. In v1.1 we also ship the strictly deterministic integer-budget quadtree driver `code/stage5_quadtree_driver.py`, the exact IEEE-754/dyadic partition verifier `code/stage5_partition_verify.py`, the complete replay manifest `results/stage5_replay_manifest.json` covering Strips 1 to 13, and complete machine-verifiable leaf archives for Strip 12 (`results/stage5_strip12_leaves.tsv`: $198$ leaves, $5{,}380$ cells, $13{,}442{,}721$ slabs, min slack $+2.015 \times 10^{-3}$ at `s12_m01_h09_q3`) and Strip 13 (`results/stage5_strip13_leaves.tsv`: $96$ leaves, $1{,}025$ cells, $2{,}940{,}926$ slabs, min slack $+4.379 \times 10^{-4}$ at `s13_m05_h06`). Because the raw per-leaf transcripts for Strips 1 to 11 from the December 2026 $491.50$ core-hour distributed sweep were not preserved on disk, independent leaf-by-leaf partition verification of Strips 1 to 11 under the fixed v1.1 certifier requires replaying the exact commands recorded in `results/stage5_replay_manifest.json` and passing each output TSV to `code/stage5_partition_verify.py`.
+**Reproducibility spot-check, deterministic driver, and full 13-strip leaf archive.** Twelve cells, chosen among the deepest, slowest and tightest across Strips 1 to 13, were rerun under the fixed v1.1 certifier at `-O0`, `-O2`, and `-O1 -fsanitize=undefined` and agree bit for bit (`nfail = 0`, zero UBSan diagnostics). Table 18 lists them, with the post-fix hex words archived in `results/stage5_spotcheck_O0_eq_O2.txt`. In v1.1 we ship the strictly deterministic integer-budget quadtree driver `code/stage5_quadtree_driver.py` (which aborts cleanly on any unexpected process error or malformed output rather than splitting), the exact IEEE-754/dyadic partition verifier `code/stage5_partition_verify.py`, the complete replay manifest `results/stage5_replay_manifest.json` covering Strips 1 to 13, and complete machine-verifiable leaf archives for **all thirteen strips** (`results/stage5_strip01_leaves.tsv` through `results/stage5_strip13_leaves.tsv`, totaling $47{,}665$ leaves, $845{,}917$ cells, and $4{,}809{,}011{,}388$ slabs), each verified with `code/stage5_partition_verify.py` (`PARTITION_VERIFY_PASS`).
 
 | Cell | Reach $k_r$ | Hex of $k_r$ | Remark |
 |-------------|-------------|-------------|----------|
@@ -572,7 +572,7 @@ The thirteen strips cover the nine Stage 4 strips with a strict overlap of $2.21
 | `s02_m02_h04_q223211` | 10160.057846167 | `40c3d8076780d114` | deepest, QD 6 |
 | `s02_m00_h09_q22002` | 9760.001611689 | `40c3100034cfd46b` | focal slit |
 | `s01_m00_h31_q202` | 4000.113433006 | `40af403a13e418bc` | focal slit |
-| `s02_m03_h06_q20003` | 9200.000005968 | `40c1f80000320f85` | lowest slack |
+| `s02_m02_h09_q22023` | 9280.000001206 | `40c22000000a1e91` | lowest slack |
 | `s06_m01_h04_q02` | 2920.127622625 | `40a6d04157c0ad67` | |
 | `s04_m00_h07_q32133` | 10160.033953385 | `40c3d8045895a396` | |
 | `s06_m01_h12_q2` | 5040.001961794 | `40b3b000809171ec` | |
@@ -615,7 +615,7 @@ gcc -std=c99 -ffp-contract=off -frounding-math -fno-fast-math \
     -mno-fma -fno-builtin -Wall -Wextra -Werror
 ```
 
-The Stage 1 certificate, the Stage 5 core and the Stage 5 parity harness are run at `-O0`, `-O2`, and `-O1 -fsanitize=undefined`; the production Stage 2, 3 and 4 runs were made at `-O0`. Each non-sanitized binary has no `<math.h>` include, no `-lm`, and the dynamic section lists `libc.so.6` only as needed library. A disassembly scan finds zero fused multiply-add instructions (`FMA=0`), zero hardware square-root instructions (`hwsqrt=0`), and zero x87 instructions (`x87=0`). The outward-rounded interval type is built by one-ulp steps on the IEEE-754 bit pattern, so no rounding-mode switch is needed. Where multiple optimization levels are run the outputs are byte-identical, and the shipped logs are checked by `sha256sum -c results/SHA256SUMS.txt`. The script `code/build_and_verify.sh` rebuilds the Stage 1 certificate and the Stage 5 byte-parity harness at both optimization levels, audits both binaries (no `libm`, no fused multiply-add), reruns them, compares the outputs with each other and with the shipped logs, and verifies the shipped digests. The script `code/stage5_spotcheck.sh` rebuilds the Stage 5 core at `-O0` and `-O2`, reruns the twelve cells of Table 18 and reproduces `results/stage5_spotcheck_O0_eq_O2.txt` byte for byte. The script `code/stage5_strip_audit.py` checks the internal consistency of the Stage 5 strip summary and that its minimum-slack leaf is reproduced in the spot-check record. The spot-check takes about 25 minutes on one 2 GHz core. The Stage 2, 3 and 4 runs take hours (Stage 3 and Stage 4 about 17 to 19 hours each on one core), so they are not repeated by the paper gate; a full independent rerun of Stage 2 at `-O0` (gcc 15.2.0, Intel Xeon E5-2640 v2, 3429 s) reproduced its log byte for byte, with the same SHA-256 as in `results/SHA256SUMS.txt`. Instead `code/stage2to4_transcript_audit.py` checks the source and log digests, matches every logged box to the block table compiled into the source, requires `ok=1` on every row, re-derives every total and the tiling of the regions and bands, and re-renders each log byte for byte. Each full run can be reproduced from its command line.
+The Stage 1 certificate, the Stage 4 certificate, the Stage 5 core and the Stage 5 parity harness are verified byte-identically across `-O0`, `-O2`, and `-O1 -fsanitize=undefined`; the production Stage 2 and 3 runs were made at `-O0`. Each non-sanitized binary has no `<math.h>` include, no `-lm`, and the dynamic section lists `libc.so.6` only as needed library. A disassembly scan finds zero fused multiply-add instructions (`FMA=0`), zero hardware square-root instructions (`hwsqrt=0`), and zero x87 instructions (`x87=0`). The outward-rounded interval type is built by one-ulp steps on the IEEE-754 bit pattern, so no rounding-mode switch is needed. Where multiple optimization levels are run the outputs are byte-identical, and the shipped logs are checked by `sha256sum -c results/SHA256SUMS.txt`. The script `code/build_and_verify.sh` rebuilds the Stage 1 certificate and the Stage 5 byte-parity harness at both optimization levels, audits both binaries (no `libm`, no fused multiply-add), reruns them, compares the outputs with each other and with the shipped logs, and verifies the shipped digests. The script `code/stage5_spotcheck.sh` rebuilds the Stage 5 core at `-O0` and `-O2`, reruns the twelve cells of Table 18 and reproduces `results/stage5_spotcheck_O0_eq_O2.txt` byte for byte. The script `code/stage5_strip_audit.py` checks the internal consistency of the Stage 5 strip summary and that its minimum-slack leaf is reproduced in the spot-check record. The spot-check takes about 25 minutes on one 2 GHz core. The Stage 2, 3 and 4 runs take hours (Stage 3 and Stage 4 about 17 to 19 hours each on one core), so they are not repeated by the paper gate; a full independent rerun of Stage 2 at `-O0` (gcc 15.2.0, Intel Xeon E5-2640 v2, 3429 s) reproduced its log byte for byte, with the same SHA-256 as in `results/SHA256SUMS.txt`. Instead `code/stage2to4_transcript_audit.py` checks the source and log digests, matches every logged box to the block table compiled into the source, requires `ok=1` on every row, re-derives every total and the tiling of the regions and bands, and re-renders each log byte for byte. Each full run can be reproduced from its command line.
 
 ## Standalone Lean 4 Formalization {#sec.lean}
 
@@ -623,13 +623,13 @@ The directory `lean/` holds the standalone Lean 4 package `PolyaNeumannConfocal2
 
 What Lean proves is the following. The exact-rational seam cover `grid_ok` is proved by kernel `decide`, so the cover of Section 8 has no gap as a finite arithmetical statement. The same holds for the manifest arithmetic that records the certificate totals, the confocal metric factor, the Jacobian, the area identity and the Weyl term, the Hermite floor identity, the one-dimensional Neumann count with its sum-of-products lower bound, the continuity and limit lemma for the focal slit, and the monotonicity in the outer radius.
 
-What Lean does not prove is equally explicit. The calculus facts, namely the fundamental theorem of calculus for the angular and radial integrals, are typed hypotheses in a structure called `Calculus`. The per-box certificate bounds, called `Good` for each certified box, are typed hypotheses as well. Moreover, `PolyaNeumannConfocal2D.neumann_polya_all_confocal_annuli` in `MasterAssembly` is stated over rational shapes with abstract rational functions `Wf` and `NN` (with no explicit frequency variable) taking the five stage families of bounds as typed hypotheses, while the generic real-interval cover is proved separately in `GluingCover`. The analytic proofs of Section 2 and of the stage sections, and the interval arithmetic of the C99 certificates are not formalized. The Lean package is an independent machine check of the finite seam arithmetic and logical glue, whereas the mathematical proof rests on the analytic derivations of Sections 2 to 7 combined with the C99 interval certificates (with full raw logs archived for Stages 1 to 4 and Stage 5 Strips 12 and 13, and the deterministic driver and replay manifest shipped to replay Stage 5 Strips 1 to 11).
+What Lean does not prove is equally explicit. The calculus facts, namely the fundamental theorem of calculus for the angular and radial integrals, are typed hypotheses in a structure called `Calculus`. The per-box certificate bounds, called `Good` for each certified box, are typed hypotheses as well. Moreover, `PolyaNeumannConfocal2D.neumann_polya_all_confocal_annuli` in `MasterAssembly` is stated over rational shapes with abstract rational functions `Wf` and `NN` (with no explicit frequency variable) taking the five stage families of bounds as typed hypotheses, while the generic real-interval cover is proved separately in `GluingCover`. The analytic proofs of Section 2 and of the stage sections, and the interval arithmetic of the C99 certificates are not formalized. The Lean package is an independent machine check of the finite seam arithmetic and logical glue, whereas the mathematical proof rests on the analytic derivations of Sections 2 to 7 combined with the C99 interval certificates (with full raw logs archived for Stages 1 to 4 and complete partition-verified leaf TSV archives for all 13 Stage 5 strips).
 
 # Concluding remarks {#sec.concluding}
 
-We have constructed a five-stage analytical and zero-`libm` C99 interval-certificate architecture for the Neumann Pólya inequality $N_N(\Omega; k) \ge \frac{|\Omega|}{4\pi}k^2$ across every two-dimensional confocal elliptic annulus $\Omega(\mu_1, \mu_1 + h)$ with $\mu_1 \in [0, \infty)$ and $h \in (0, \infty)$, the doubly connected focal-slit ellipse $\mu_1 = 0$ included, and for every frequency $k \ge 0$. Stages 1 to 4 and Stage 5 Strips 12 and 13 are completely archived and independently machine-verifiable directly from the shipped transcripts (`results/`), while the strictly deterministic Stage 5 quadtree driver (`code/stage5_quadtree_driver.py`), replay manifest (`results/stage5_replay_manifest.json`), and exact partition verifier (`code/stage5_partition_verify.py`) enable full leaf-by-leaf replay and verification of Stage 5 Strips 1 to 11 (whose December 2026 491.50 core-hour raw per-leaf transcripts were not preserved on disk).
+We have constructed a five-stage analytical and zero-`libm` C99 interval-certificate architecture for the Neumann Pólya inequality $N_N(\Omega; k) \ge \frac{|\Omega|}{4\pi}k^2$ across every two-dimensional confocal elliptic annulus $\Omega(\mu_1, \mu_1 + h)$ with $\mu_1 \in [0, \infty)$ and $h \in (0, \infty)$, the doubly connected focal-slit ellipse $\mu_1 = 0$ included, and for every frequency $k \ge 0$. All five stages are completely archived and independently machine-verifiable directly from the shipped transcripts and leaf TSV archives (`results/`), with the Stage 5 deterministic quadtree driver (`code/stage5_quadtree_driver.py`), replay manifest (`results/stage5_replay_manifest.json`), and exact partition verifier (`code/stage5_partition_verify.py`) verifying all 13 Stage 5 strips ($47{,}665$ leaves, $845{,}917$ cells, $4{,}809{,}011{,}388$ slabs) with zero gaps and zero overlaps.
 
-Three points are worth recording. First, the slit is a member of the family: the area and perimeter are continuous at $\mu_1 = 0$ (each crack face has length $2$, total $4$), the separated problem has the same Neumann conditions in all four Mathieu classes, and the slit count dominates that of the filled ellipse (Proposition 2.3). Second, the margin is robust: in the exact probe of Section 2.4 the perimeter-normalized margin never falls below $+0.164$, and the tightest spot-checked Stage 5 leaf has strict positive slack $+5.968 \times 10^{-6}$ in outward-rounded arithmetic. Third, the proof does not use any strict domain monotonicity: the reductions of Section 2.3 and the outer-scaled interval envelopes of Stages 2 to 5 are valid for Neumann eigenvalues.
+Three points are worth recording. First, the slit is a member of the family: the area and perimeter are continuous at $\mu_1 = 0$ (each crack face has length $2$, total $4$), the separated problem has the same Neumann conditions in all four Mathieu classes, and the slit count dominates that of the filled ellipse (Proposition 2.3). Second, the margin is robust: in the exact probe of Section 2.4 the perimeter-normalized margin never falls below $+0.164$, and the tightest Stage 5 leaf across all $47{,}665$ archived leaves has strict positive slack $+1.206 \times 10^{-6}$ in outward-rounded arithmetic. Third, the proof does not use any strict domain monotonicity: the reductions of Section 2.3 and the outer-scaled interval envelopes of Stages 2 to 5 are valid for Neumann eigenvalues.
 
 The result is the Neumann counterpart of the Dirichlet theorem for the same family [Per26d]. The inequality proved here is the non-strict inequality (1.1). The numerical probe shows strict inequality on the $56$ sampled shapes, and strictness for all shapes is not claimed.
 
@@ -639,12 +639,12 @@ The code and data are archived at https://github.com/mik-tf/polya-neumann-all-2d
 
 The package that accompanies this paper contains:
 
-- `code/`: the C99 certificate programs of Stages 1 to 5, the Newton probe, the Stage 5 core headers, the CPU and GPU drivers, the parity harness, the figure script and the build script `build_and_verify.sh`;
-- `results/`: the certificate logs, the probe log, the Stage 5 strip summary and `SHA256SUMS.txt`;
+- `code/`: the C99 certificate programs of Stages 1 to 5, the Newton probe, the Stage 5 core headers, the deterministic quadtree driver and partition verifier, the CPU and GPU drivers, the parity harness, the figure script and the build script `build_and_verify.sh`;
+- `results/`: the certificate logs for Stages 1 to 4, the complete leaf TSV archives for Stage 5 Strips 1 to 13, the replay manifest, the probe log, the Stage 5 strip summary and `SHA256SUMS.txt`;
 - `lean/`: the standalone Lean 4 package, its axioms audit and its checker log;
 - `figures/` and `intro/`: the vector figures of this paper and the plain-language companion introduction.
 
-Everything is self-contained. Reproduction of the Stage 1 to 4 logs and the parity harness needs a C99 compiler on x86\_64; the figures need Python 3 and the formal package needs Lean 4. The Stage 5 closure was run as a distributed CPU sweep of the C99 certifier `code/stage5_final_closure_cert.c` ($491.50$ core-hours), built with the flags of Section 9.1. The CPU and GPU wavefront drivers (`code/stage5_cpu_bfs.c`, `code/stage5_h100.cu`) are companion code, and no theorem depends on them. Rerunning the whole sweep takes the full core-hour budget, so the paper ships its strip summary, checks its consistency with `code/stage5_strip_audit.py`, and replays the twelve cells of Table 18 with `code/stage5_spotcheck.sh`.
+Everything is self-contained. Reproduction of the Stage 1 to 4 logs and the parity harness needs a C99 compiler on x86\_64; the figures need Python 3 and the formal package needs Lean 4. The Stage 5 closure was run as a distributed multi-node CPU sweep of the C99 certifier `code/stage5_final_closure_cert.c` ($4{,}809{,}011{,}388$ slabs across $47{,}665$ leaves), built with the flags of Section 9.1. The CPU and GPU wavefront drivers (`code/stage5_cpu_bfs.c`, `code/stage5_h100.cu`) are companion code, and no theorem depends on them. Because rerunning all 13 strips takes hundreds of core-hours, the package ships all 13 verified leaf archives (`results/stage5_strip01_leaves.tsv` through `results/stage5_strip13_leaves.tsv`), checks the summary consistency with `code/stage5_strip_audit.py`, checks every strip partition with `code/stage5_partition_verify.py`, and replays the twelve cells of Table 18 with `code/stage5_spotcheck.sh`.
 
 # Acknowledgements {#sec.ack .unnumbered}
 

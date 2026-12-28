@@ -3094,7 +3094,9 @@ static double F_tp_trap_lo(double beta, iv eps_box)
             double c2_hi = ecos_pos_iv(pt(th_lo)).hi;
             arg = dn1(b_half - up1(e_hi_half * c2_hi));
         } else {
-            /* 2*eta > pi/2 => cos(2*eta) < 0 -> upper bound on cos(2*eta) is negative, so -cos(2*eta) >= -c2_hi > 0, multiply by eps_lo! */
+            /* th_lo > pi/2.lo: usually 2*eta > pi/2 so cos(2*eta) < 0 and -cos(2*eta) >= neg_c2_lo > 0
+             * (multiply by eps_lo). If pi/2.lo < th_lo <= pi/2.hi, rem_hi can exceed pi/2 so neg_c2_lo <= 0,
+             * in which case cos(2*eta) <= -neg_c2_lo >= 0 and the fallback multiplies by eps_hi. */
             double rem_hi = sub(PI, pt(th_lo)).hi;
             if (rem_hi < 0.0) rem_hi = 0.0;
             double neg_c2_lo = ecos_pos_iv(pt(rem_hi)).lo;
@@ -3108,6 +3110,12 @@ static double F_tp_trap_lo(double beta, iv eps_box)
     return divp(mul(pt(4.0), mul(pt(H.lo), pt(sum_lo))), PI).lo;
 }
 
+/* Rigorous modified Prufer phase-loss bound for M'' + p M = 0, M'(mu1) = 0:
+ *   theta(mu1) = 0, theta' = sqrt(p) * (1 - w * sin(2*theta)), w = p'/(4*p^(3/2)) >= 0.
+ *   Loss = int_0^Theta w*sin(2*theta) dtheta + int_{mu1}^{mu2} w^2*sqrt(p)*sin^2(2*theta) dmu.
+ *   Linear term <= w_max (unimodal layer-cake); quadratic term <= (ln(2)/4 + sqrt(2)/2)*w_max
+ *   for alpha in [-1, 1) (giving loss/pi < 0.5986*w_max < 2/pi*w_max < 0.6405*w_max), and
+ *   <= 0.5*w1 for alpha >= 1 (giving loss/pi <= 1.5*w1/pi, valid for all beta <= beta_out). */
 static int bulk_unimodal_tau_hi(double beta_out, double ko, double eps2_lo, double eps2_hi,
                                 double eps1_lo, double eps1_hi, double rho_lo, double rho_hi,
                                 double *tau_out)
@@ -3139,7 +3147,8 @@ static int bulk_unimodal_tau_hi(double beta_out, double ko, double eps2_lo, doub
         double gap = dn1(beta_in_lo - beta_out);
         if (gap > 0.0) {
             double num = up1(up1(rho_hi * rho_hi) * up1(1.0 - dn1(eps1_lo * eps1_lo)));
-            double den = dn1(8.0 * dn1(ko * dn1(gap * sqrt_lo(gap))));
+            /* w(mu1) = p'(mu1) / (4 * p(mu1)^(3/2)) = (rho^2*(1-eps1^2)) / (2*sqrt(2)*ko*gap^(3/2)) */
+            double den = dn1(dn1(2.0 * SQRT2.lo) * dn1(ko * dn1(gap * sqrt_lo(gap))));
             if (den > 0.0) {
                 double w1 = up1(num / den);
                 if (w1 < 0.95) {
@@ -3704,7 +3713,7 @@ static int run_p4_block(const p4_block_t *blk, double q2max, long *cells_out, lo
     return all_ok;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     init_core();
     init_f_secant();
@@ -3716,6 +3725,27 @@ int main(void)
     /* Self-check Stage 4 F_tp_trap_lo at beta = 0, eps = 0.50 */
     double ftp_chk = F_tp_trap_lo(0.0, pt(0.50));
     if (!(ftp_chk >= 0.380 && ftp_chk <= 0.382)) nfail++;
+
+    if (argc == 3 && strcmp(argv[1], "--block") == 0) {
+        int idx = atoi(argv[2]);
+        if (idx < 0 || idx >= NP4_BLOCKS) {
+            fprintf(stderr, "invalid block %d\n", idx);
+            return 2;
+        }
+        long c = 0, s = 0;
+        int ok = run_p4_block(&P4_BLOCKS[idx], q2max, &c, &s);
+        if (!ok) nfail++;
+        printf("  MU1 [%.4f, %.4f] x H [%.3f, %.3f] : ok=%d | cells=%5ld slabs=%7ld\n",
+               P4_BLOCKS[idx].ma, P4_BLOCKS[idx].mb, P4_BLOCKS[idx].ha, P4_BLOCKS[idx].hb, ok, c, s);
+        return (nfail == 0) ? 0 : 1;
+    }
+
+    if (argc == 2 && strcmp(argv[1], "--header") == 0) {
+        printf("STAGE 4 ZERO-LIBM OUTWARD-ROUNDED C99 COMPACT-CORE CERTIFICATE\n");
+        printf("CORE CONSTANTS: PI=[%.15f, %.15f] E_ANG=%.9f VAALER_2C15=%.9f F_SEC_CHK=%.9f F_TP_CHK=%.9f\n",
+               PI.lo, PI.hi, hi9(E_ANG.hi), hi9(V_DEGS[2].two_CN_hi), lo9(f_chk), lo9(ftp_chk));
+        return (nfail == 0) ? 0 : 1;
+    }
 
     printf("STAGE 4 ZERO-LIBM OUTWARD-ROUNDED C99 COMPACT-CORE CERTIFICATE\n");
     printf("CORE CONSTANTS: PI=[%.15f, %.15f] E_ANG=%.9f VAALER_2C15=%.9f F_SEC_CHK=%.9f F_TP_CHK=%.9f\n",

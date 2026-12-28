@@ -15,16 +15,16 @@ namespace PolyaNeumannConfocal2D
 namespace Manifest
 
 /-- Leaf counts of the thirteen final strips. -/
-def leaves : List Nat := [976, 8541, 289, 2226, 256, 363, 256, 423, 420, 291, 96, 144, 96]
+def leaves : List Nat := [3439, 30921, 1243, 6333, 430, 1233, 709, 1011, 1338, 501, 213, 198, 96]
 
 /-- Adaptive cell counts of the thirteen final strips. -/
 def cells : List Nat :=
-  [153668, 351421, 45756, 94635, 17388, 34215, 35107, 23365, 31926, 17117, 5910, 5280, 1002]
+  [152669, 376143, 46493, 96748, 18191, 34859, 35544, 23685, 31942, 17259, 5979, 5380, 1025]
 
 /-- Frequency slab counts of the thirteen final strips. -/
 def slabs : List Nat :=
-  [304007838, 2872434569, 61350119, 642534044, 13225026, 91147806, 67273236,
-   101675580, 102300687, 55211400, 18162152, 12909621, 2884268]
+  [302370870, 3267272365, 62277977, 697348324, 13822393, 95006918, 68142230,
+   104756996, 106053857, 56486681, 19089130, 13442721, 2940926]
 
 /-- Strip areas, scale `10^6` (`78750` is `0.078750`). -/
 def stripAreas6 : List Nat :=
@@ -42,19 +42,19 @@ theorem outer_rows : outerBands.length = 15 := by decide
 theorem blocks_a_count : compactBlocksA.length = 24 := by decide
 theorem blocks_b_count : compactBlocksB.length = 21 := by decide
 
-/-- Number of leaves: 14,377. -/
-theorem leaf_total : leaves.sum = 14377 := by decide
-/-- Number of adaptive cells: 816,790. -/
-theorem cell_total : cells.sum = 816790 := by decide
-/-- Number of frequency slabs: 4,345,116,346. -/
-theorem slab_total : slabs.sum = 4345116346 := by decide
+/-- Number of leaves: 47,665. -/
+theorem leaf_total : leaves.sum = 47665 := by decide
+/-- Number of adaptive cells: 845,917. -/
+theorem cell_total : cells.sum = 845917 := by decide
+/-- Number of frequency slabs: 4,809,011,388. -/
+theorem slab_total : slabs.sum = 4809011388 := by decide
 /-- Total area of the final strips: `2.215875`. -/
 theorem strip_area_total : stripAreas6.sum = 2215875 := by decide
 /-- Total area of the third-round open strips: `4.054925`. -/
 theorem third_round_total : thirdRoundAreas6.sum = 4054925 := by decide
 
-/-- Root cells: 2062 direct plus 450 split parents. -/
-theorem root_cells : 2062 + 450 = 2512 := by decide
+/-- Root cells: 1247 direct plus 1265 split parents. -/
+theorem root_cells : 1247 + 1265 = 2512 := by decide
 /-- Exact-spectrum checks: 56 geometries times 8 frequencies. -/
 theorem spectrum_checks : 56 * 8 = 448 := by decide
 
@@ -89,12 +89,12 @@ theorem core_remaining_int : (openCoreArea6 : Int) - 2215875 = -675 := by decide
 /-- The third round reduced the remaining area from `9.738425` to `4.054925`. -/
 theorem third_round_reduction : 9738425 - 4054925 = 5683500 := by decide
 
-/-- Certified hard bound `9200.000005968` and target `9200`, scale `10^9`. -/
-def hardKr9 : Nat := 9200000005968
-def hardKt9 : Nat := 9200000000000
+/-- Certified hard bound `9280.000001206` and target `9280`, scale `10^9`. -/
+def hardKr9 : Nat := 9280000001206
+def hardKt9 : Nat := 9280000000000
 
-/-- Minimum slack `5.968e-06`, i.e. `5968 / 10^9`, with exact positivity. -/
-theorem min_slack : hardKr9 - hardKt9 = 5968 := by decide
+/-- Minimum slack `1.206e-06`, i.e. `1206 / 10^9`, with exact positivity. -/
+theorem min_slack : hardKr9 - hardKt9 = 1206 := by decide
 theorem min_slack_pos : hardKt9 < hardKr9 := by decide
 
 end Manifest

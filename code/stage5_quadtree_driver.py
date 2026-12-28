@@ -24,6 +24,7 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -107,8 +108,28 @@ def run_leaf(binary: str, sid: int, im: int, ih: int, qdigits: str,
         cmd += ["--max-depth", "16"]
 
     cp = subprocess.run(cmd, capture_output=True, text=True)
-    m = BOX_RE.search(cp.stdout)
-    if cp.returncode == 0 and m and int(m.group(1)) == 1 and int(m.group(10)) == 0:
+    if cp.stderr.strip():
+        raise RuntimeError(
+            f"Unexpected certifier stderr on leaf {qid} "
+            f"(rc={cp.returncode}, stderr={cp.stderr.strip()!r}, stdout={cp.stdout.strip()!r})"
+        )
+    if cp.returncode not in (0, 1):
+        raise RuntimeError(
+            f"Unexpected certifier exit code on leaf {qid} "
+            f"(rc={cp.returncode}, stdout={cp.stdout.strip()!r})"
+        )
+
+    out_str = cp.stdout.strip()
+    m = BOX_RE.fullmatch(out_str)
+    if not m:
+        raise RuntimeError(
+            f"Malformed certifier output on leaf {qid} "
+            f"(rc={cp.returncode}, stdout={out_str!r})"
+        )
+
+    ok_val = int(m.group(1))
+    nfail_val = int(m.group(10))
+    if cp.returncode == 0 and ok_val == 1 and nfail_val == 0:
         return [{
             "leaf_id": qid,
             "sid": sid,
@@ -130,10 +151,16 @@ def run_leaf(binary: str, sid: int, im: int, ih: int, qdigits: str,
             "hard_kt_hex": m.group(9),
         }]
 
+    if not (cp.returncode == 1 and ok_val == 0 and nfail_val == 1):
+        raise RuntimeError(
+            f"Inconsistent certifier status on leaf {qid} "
+            f"(rc={cp.returncode}, ok={ok_val}, nfail={nfail_val}, stdout={out_str!r})"
+        )
+
     if len(qdigits) >= max_qd:
         raise RuntimeError(
             f"Leaf {qid} failed to close within max_qd={max_qd} "
-            f"(rc={cp.returncode}, stdout={cp.stdout.strip()!r}, stderr={cp.stderr.strip()!r})"
+            f"(rc={cp.returncode}, stdout={out_str!r})"
         )
 
     results = []
@@ -142,6 +169,24 @@ def run_leaf(binary: str, sid: int, im: int, ih: int, qdigits: str,
             run_leaf(binary, sid, im, ih, qdigits + d, max_qd, max_cells, max_depth, max_slabs)
         )
     return results
+
+
+def run_root_cell(binary: str, sid: int, im: int, ih: int,
+                  max_qd: int, max_cells: int, max_depth: int, max_slabs: int,
+                  checkpoint_dir: Path | None):
+    if checkpoint_dir is not None:
+        ck = checkpoint_dir / f"s{sid:02d}_m{im:02d}_h{ih:02d}.json"
+        if ck.is_file():
+            rows = json.loads(ck.read_text(encoding="utf-8"))
+            if isinstance(rows, list) and rows and all(r.get("ok") == 1 for r in rows):
+                return rows
+    rows = run_leaf(binary, sid, im, ih, "", max_qd, max_cells, max_depth, max_slabs)
+    if checkpoint_dir is not None:
+        ck = checkpoint_dir / f"s{sid:02d}_m{im:02d}_h{ih:02d}.json"
+        part = checkpoint_dir / f"s{sid:02d}_m{im:02d}_h{ih:02d}.json.part.{os.getpid()}"
+        part.write_text(json.dumps(rows) + "\n", encoding="utf-8")
+        os.replace(part, ck)
+    return rows
 
 
 def write_replay_manifest(manifest_path: Path, src_path: Path, max_qd: int,
@@ -263,6 +308,7 @@ def main() -> int:
     ap.add_argument("--max-depth", type=int, default=8, help="Deterministic internal-depth budget before 2x2 quadtree split")
     ap.add_argument("--max-slabs", type=int, default=250000, help="Deterministic slab budget before 2x2 quadtree split (0=unlimited)")
     ap.add_argument("--out", default="", help="Output TSV file path")
+    ap.add_argument("--checkpoint-dir", default="", help="Optional directory for per-root-cell JSON checkpoints (enables clean resume)")
     ap.add_argument("--manifest", default="", help="Optional path to write deterministic replay manifest JSON")
     ap.add_argument("--manifest-only", action="store_true", help="Only write the replay manifest from existing results/stage5_strip*_leaves.tsv archives")
     args = ap.parse_args()
@@ -299,17 +345,31 @@ def main() -> int:
             for ih in range(nh):
                 tasks.append((sid, im, ih))
 
+    checkpoint_dir = Path(args.checkpoint_dir) if args.checkpoint_dir else None
+    if checkpoint_dir is not None:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+
     all_rows = []
+    done_roots = 0
+    total_roots = len(tasks)
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
         futs = [
             ex.submit(
-                run_leaf, args.binary, sid, im, ih, "",
-                args.max_qd, args.max_cells, args.max_depth, args.max_slabs
+                run_root_cell, args.binary, sid, im, ih,
+                args.max_qd, args.max_cells, args.max_depth, args.max_slabs,
+                checkpoint_dir
             )
             for (sid, im, ih) in tasks
         ]
-        for fut in futs:
-            all_rows.extend(fut.result())
+        for fut in concurrent.futures.as_completed(futs):
+            rows = fut.result()
+            all_rows.extend(rows)
+            done_roots += 1
+            if checkpoint_dir is not None and (done_roots % 16 == 0 or done_roots == total_roots):
+                print(
+                    f"STAGE5_PROGRESS strips={sids} roots={done_roots}/{total_roots} leaves_so_far={len(all_rows)}",
+                    flush=True,
+                )
 
     all_rows.sort(key=lambda r: (r["sid"], r["im"], r["ih"], r["leaf_id"]))
     cols = [

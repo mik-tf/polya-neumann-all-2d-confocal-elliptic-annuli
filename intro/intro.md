@@ -2,7 +2,7 @@
 title: "Every Confocal Elliptic Ring Obeys the Free-Edge Bound: An Introduction to the Neumann Proof"
 description: "A plain-language companion introduction to Neumann Pólya's Conjecture for All Two-Dimensional Confocal Elliptic Annuli."
 author: "Michaël Perreault"
-date: "2026-12-21"
+date: "2026-12-28"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -24,7 +24,7 @@ Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
 **Keywords.** Pólya's conjecture; Neumann eigenvalues; Weyl law; confocal elliptic annuli; Mathieu functions; interval arithmetic; Lean 4.
 
-*Version 1.0.1, 2026-12-21. DOI: [10.5281/zenodo.25503160](https://doi.org/10.5281/zenodo.25503160). This text is licensed under CC BY 4.0.*
+*Version 1.1, 2026-12-28. DOI: [10.5281/zenodo.25503160](https://doi.org/10.5281/zenodo.25503160). This text is licensed under CC BY 4.0.*
 
 # A drum with free edges {#sec.intro}
 
@@ -71,7 +71,7 @@ Figure 2 is the picture to keep in mind. Every seam between two coloured regions
 
 For each small box of shapes and pitches, a short C program checks that the free-edge count really is above the area formula. The program does not use floating-point numbers in the usual way. Every quantity is stored as an interval whose ends are rounded outward, so the true value is always trapped inside. If the program reports that a box is closed, the inequality holds for every shape and every pitch in that box, and not only for the sample points that were tried.
 
-Two further ingredients keep the number of boxes manageable. First, the problem separates into an angular part and a radial part, both governed by the Mathieu equation, so that the count of tones is the count of one-dimensional zeros that can be tracked exactly. Second, the tail of high pitches is handled by explicit error bounds, so that only a finite range of pitches needs to be checked box by box. The final stage alone uses $816{,}790$ cells and about $4.3$ billion small slabs, and the smallest margin by which any cell closes is about $6 \times 10^{-6}$.
+Two further ingredients keep the number of boxes manageable. First, the problem separates into an angular part and a radial part, both governed by the Mathieu equation, so that the count of tones is the count of one-dimensional zeros that can be tracked exactly. Second, the tail of high pitches is handled by explicit error bounds, so that only a finite range of pitches needs to be checked box by box. The final stage alone uses $845{,}917$ cells and about $4.8$ billion small slabs across $47{,}665$ leaves, and the smallest margin by which any leaf closes is about $1.2 \times 10^{-6}$.
 
 The same programs are written without any maths library at all, and they are compiled twice at different optimization levels to confirm that the outputs agree bit for bit. An independent exact computation of $62{,}170$ eigenvalues on a grid of shapes found no violation of the inequality, which is reassuring evidence but is not used in the proof.
 

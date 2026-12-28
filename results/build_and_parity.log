@@ -1,4 +1,4 @@
-=== Build and parity verification (2026-12-27T08:35:54Z) ===
+=== Build and parity verification (2026-12-28T15:04:51Z) ===
 Arch: x86_64
 GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 [PASS] stage1_thin_ring_cert.c -O0: FMA=0
@@ -35,7 +35,6 @@ code/stage5_strip_audit.py: OK
 lean/.gitignore: OK
 lean/AxiomsCheck.lean: OK
 lean/BUILD_LOG.txt: OK
-lean/PolyaNeumannConfocal2D.lean: OK
 lean/PolyaNeumannConfocal2D/BoxData.lean: OK
 lean/PolyaNeumannConfocal2D/EllipticCoordinates.lean: OK
 lean/PolyaNeumannConfocal2D/FocalSlit.lean: OK
@@ -44,6 +43,7 @@ lean/PolyaNeumannConfocal2D/GridCover.lean: OK
 lean/PolyaNeumannConfocal2D/Manifest.lean: OK
 lean/PolyaNeumannConfocal2D/MasterAssembly.lean: OK
 lean/PolyaNeumannConfocal2D/NeumannCounting.lean: OK
+lean/PolyaNeumannConfocal2D.lean: OK
 lean/README.md: OK
 lean/axioms.txt: OK
 lean/lakefile.toml: OK
@@ -65,6 +65,17 @@ results/stage4_compact_core_cert_O0.txt: OK
 results/stage5_ref24_O0.txt: OK
 results/stage5_replay_manifest.json: OK
 results/stage5_spotcheck_O0_eq_O2.txt: OK
+results/stage5_strip01_leaves.tsv: OK
+results/stage5_strip02_leaves.tsv: OK
+results/stage5_strip03_leaves.tsv: OK
+results/stage5_strip04_leaves.tsv: OK
+results/stage5_strip05_leaves.tsv: OK
+results/stage5_strip06_leaves.tsv: OK
+results/stage5_strip07_leaves.tsv: OK
+results/stage5_strip08_leaves.tsv: OK
+results/stage5_strip09_leaves.tsv: OK
+results/stage5_strip10_leaves.tsv: OK
+results/stage5_strip11_leaves.tsv: OK
 results/stage5_strip12_leaves.tsv: OK
 results/stage5_strip13_leaves.tsv: OK
 results/stage5_strip_summary.txt: OK
