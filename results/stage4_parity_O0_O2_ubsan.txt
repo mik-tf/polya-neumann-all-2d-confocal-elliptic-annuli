@@ -1,0 +1,56 @@
+STAGE 4 INDEPENDENT CPU -O0 == -O2 == UBSAN BYTE-IDENTICAL PARITY LOG
+Source: code/stage4_compact_core_cert.c (sha256=f5636f34a5439e6d554197d91cab66163b947fa245262379af09ffce600ec374)
+Shipped -O0 log: results/stage4_compact_core_cert_O0.txt (sha256=ca2a2a182fc9ffbbe602718d1bfb87ee820cb0f621dbc25ced67fbd82d82a32d)
+Base flags: -std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror (zero -lm)
+Modes: -O0 | -O2 | -O1 -fsanitize=undefined -fno-sanitize-recover=all
+Host: x86_64 (mpserver10-homelab) | GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Binary hygiene (-O0): math.h includes=0 NEEDED=[libc.so.6] FMA=0 hwsqrt=0 x87=0
+Binary hygiene (-O2): math.h includes=0 NEEDED=[libc.so.6] FMA=0 hwsqrt=0 x87=0
+Binary hygiene (UBSan -O1): math.h includes=0 NEEDED=[libc.so.6,libubsan.so.1] FMA=0 hwsqrt=0 x87=0
+Header parity (--header): O0==O2==UBSan==shipped_O0:True (sha256=a3a52d23803875c5f2b29d032109d6f29d41f1112df0a2de41222a0030eb4eb5)
+
+[01/21] PASS | block=00 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [1.1000, 1.2000] x H [1.250, 2.800] : ok=1 | cells=  109 slabs= 235597
+[02/21] PASS | block=01 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [1.0000, 1.1000] x H [1.100, 2.800] : ok=1 | cells=  169 slabs= 329061
+[03/21] PASS | block=02 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.8750, 1.0000] x H [1.000, 2.100] : ok=1 | cells=  212 slabs= 313739
+[04/21] PASS | block=03 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.8750, 1.0000] x H [2.100, 3.200] : ok=1 | cells=   74 slabs= 401670
+[05/21] PASS | block=04 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.8125, 0.8750] x H [0.800, 2.125] : ok=1 | cells=  306 slabs= 410034
+[06/21] PASS | block=05 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.8125, 0.8750] x H [2.125, 3.450] : ok=1 | cells=   82 slabs= 483499
+[07/21] PASS | block=06 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.7500, 0.8125] x H [0.800, 1.680] : ok=1 | cells=  257 slabs= 366056
+[08/21] PASS | block=07 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.7500, 0.8125] x H [1.680, 2.780] : ok=1 | cells=  176 slabs= 746175
+[09/21] PASS | block=08 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.7500, 0.8125] x H [2.780, 3.450] : ok=1 | cells=   28 slabs= 218736
+[10/21] PASS | block=09 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.0000, 0.0750] x H [4.070, 4.250] : ok=1 | cells=    4 slabs=  78997
+[11/21] PASS | block=10 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.0750, 0.1500] x H [4.000, 4.250] : ok=1 | cells=    5 slabs=  75043
+[12/21] PASS | block=11 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.0000, 0.1500] x H [4.250, 5.050] : ok=1 | cells=   10 slabs=  85090
+[13/21] PASS | block=12 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.1500, 0.2500] x H [3.950, 5.050] : ok=1 | cells=   15 slabs= 150195
+[14/21] PASS | block=13 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.2500, 0.3500] x H [3.650, 4.850] : ok=1 | cells=   28 slabs= 391302
+[15/21] PASS | block=14 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.3500, 0.5000] x H [3.200, 4.350] : ok=1 | cells=   51 slabs= 572525
+[16/21] PASS | block=15 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.5000, 0.6500] x H [3.000, 4.000] : ok=1 | cells=   43 slabs= 464088
+[17/21] PASS | block=16 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.6500, 0.7500] x H [2.600, 3.800] : ok=1 | cells=   78 slabs= 712527
+[18/21] PASS | block=17 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.6500, 0.7500] x H [0.750, 1.450] : ok=1 | cells=  881 slabs=1030767
+[19/21] PASS | block=18 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.5500, 0.6500] x H [0.380, 0.700] : ok=1 | cells=  425 slabs= 174527
+[20/21] PASS | block=19 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.5000, 0.5500] x H [0.380, 0.590] : ok=1 | cells=  205 slabs=  82580
+[21/21] PASS | block=20 | O0==O2==UBSan:True | ubsan_err_bytes=0
+    MU1 [0.4250, 0.5000] x H [0.220, 0.308] : ok=1 | cells=   84 slabs=  14616
+
+STAGE 4 PARITY SUMMARY: blocks=21 cells=3242 slabs=7336824 | ALL_H_CLOSED_ABOVE_MU1 = 0.75 | ALL_MU1_CLOSED_ABOVE_H = 4.07
+STAGE 4 PARITY VERDICT: PASS (21/21 blocks, -O0 == -O2 == UBSan byte-identical, zero UBSan diagnostics, NFAIL = 0)

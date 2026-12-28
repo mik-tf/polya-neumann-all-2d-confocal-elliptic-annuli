@@ -73,7 +73,7 @@ For each small box of shapes and pitches, a short C program checks that the free
 
 Two further ingredients keep the number of boxes manageable. First, the problem separates into an angular part and a radial part, both governed by the Mathieu equation, so that the count of tones is the count of one-dimensional zeros that can be tracked exactly. Second, the tail of high pitches is handled by explicit error bounds, so that only a finite range of pitches needs to be checked box by box. The final stage alone uses $845{,}917$ cells and about $4.8$ billion small slabs across $47{,}665$ leaves, and the smallest margin by which any leaf closes is about $1.2 \times 10^{-6}$.
 
-The same programs are written without any maths library at all, and they are compiled twice at different optimization levels to confirm that the outputs agree bit for bit. An independent exact computation of $62{,}170$ eigenvalues on a grid of shapes found no violation of the inequality, which is reassuring evidence but is not used in the proof.
+The same programs are written without any maths library at all; Stage 1, Stage 4, the Stage 5 24-box parity harness and the 12-box Stage 5 spot-check are compiled and run at multiple optimization levels and under UndefinedBehaviorSanitizer to confirm that their outputs agree bit for bit, while the long Stages 2 and 3 production runs were executed at `-O0` and verified from the shipped transcripts and block tables. An independent exact computation of $62{,}170$ eigenvalues on a grid of shapes found no violation of the inequality, which is reassuring evidence but is not used in the proof.
 
 # What is proved {#sec.proved}
 
