@@ -1,24 +1,25 @@
-STAGE 5 TAIL-THRESHOLD AUDIT ACROSS ALL 13 STRIPS (FINAL code/stage5_final_closure_cert.c)
-Checks 100% of archived leaves in results/stage5_strip01..13_leaves.tsv at ko = hard_kr under final find_p5_best_kout0
+STAGE 5 TAIL-THRESHOLD & PER-CELL REACH AUDIT ACROSS ALL 13 STRIPS (FINAL code/stage5_final_closure_cert.c)
+Checks 100% of archived leaves in results/stage5_strip01..13_leaves.tsv directly executed under the SINGLE final df2-fixed code/stage5_final_closure_cert.c
 
-TOTAL LEAVES AUDITED         : 48646
-TAIL VIOLATIONS              : 0 (kn > hard_kr)
-WHOLE-LEAF TAIL CHECK PASS   : 42822 (s4_mono=8, unified=42814, decoupled=0, fail=0)
-DIRECT FINAL-CERTIFIER LEAVES: 3318 (rc1+rc2+check4+spotcheck leaves executed under final code/stage5_final_closure_cert.c)
-SUBGRID D<=3 TAIL CHECK PASS : 2506 (subgrid_d3_check fail=0)
+TOTAL LEAVES AUDITED         : 46885
+DIRECT FINAL-CERTIFIER LEAVES: 46885 (100.00% direct execution under final code/stage5_final_closure_cert.c)
+LEGACY ED11857 LEAVES        : 0
+TAIL VIOLATIONS              : 0 (every adaptive cell in every multi-cell leaf verified cell_kr > cell_kt, nfail=0, min_slack_kr > min_slack_kt)
+TOTAL ADAPTIVE CELLS VERIFIED: 534373
+GLOBAL MIN PER-CELL SLACK    : +2.417527867e-08 at s02_m00_h10_q22321 (min_slack_kr=6849.678695994 hex=40bac1adbf054b55 > min_slack_kt=6849.678695970 hex=40bac1adbf04e380)
 
-Strip 01: leaves= 3439 oneshot_whole= 3396 recert_final=   0 subgrid_d3=  43 violations=0
-Strip 02: leaves=30948 oneshot_whole=30297 recert_final=   2 subgrid_d3= 649 violations=0
-Strip 03: leaves= 1243 oneshot_whole=  533 recert_final= 143 subgrid_d3= 567 violations=0
-Strip 04: leaves= 6585 oneshot_whole= 4724 recert_final= 757 subgrid_d3=1104 violations=0
-Strip 05: leaves=  562 oneshot_whole=   61 recert_final= 485 subgrid_d3=  16 violations=0
-Strip 06: leaves= 1713 oneshot_whole=   58 recert_final=1610 subgrid_d3=  45 violations=0
-Strip 07: leaves=  709 oneshot_whole=  620 recert_final=  76 subgrid_d3=  13 violations=0
-Strip 08: leaves= 1101 oneshot_whole=  858 recert_final= 229 subgrid_d3=  14 violations=0
-Strip 09: leaves= 1338 oneshot_whole= 1327 recert_final=   5 subgrid_d3=   6 violations=0
-Strip 10: leaves=  501 oneshot_whole=  485 recert_final=   6 subgrid_d3=  10 violations=0
-Strip 11: leaves=  213 oneshot_whole=  209 recert_final=   0 subgrid_d3=   4 violations=0
-Strip 12: leaves=  198 oneshot_whole=  174 recert_final=   4 subgrid_d3=  20 violations=0
-Strip 13: leaves=   96 oneshot_whole=   80 recert_final=   1 subgrid_d3=  15 violations=0
+Strip 01: leaves= 1732 direct_final= 1732 legacy_ed11857=    0 cells=  72670 nfail=0 violations=0
+Strip 02: leaves=30948 direct_final=30948 legacy_ed11857=    0 cells= 245847 nfail=0 violations=0
+Strip 03: leaves= 1243 direct_final= 1243 legacy_ed11857=    0 cells=  35910 nfail=0 violations=0
+Strip 04: leaves= 6585 direct_final= 6585 legacy_ed11857=    0 cells=  70104 nfail=0 violations=0
+Strip 05: leaves=  562 direct_final=  562 legacy_ed11857=    0 cells=  22909 nfail=0 violations=0
+Strip 06: leaves= 1713 direct_final= 1713 legacy_ed11857=    0 cells=  38611 nfail=0 violations=0
+Strip 07: leaves=  709 direct_final=  709 legacy_ed11857=    0 cells=  10905 nfail=0 violations=0
+Strip 08: leaves= 1101 direct_final= 1101 legacy_ed11857=    0 cells=  14746 nfail=0 violations=0
+Strip 09: leaves= 1338 direct_final= 1338 legacy_ed11857=    0 cells=  10292 nfail=0 violations=0
+Strip 10: leaves=  501 direct_final=  501 legacy_ed11857=    0 cells=   5780 nfail=0 violations=0
+Strip 11: leaves=  213 direct_final=  213 legacy_ed11857=    0 cells=   2479 nfail=0 violations=0
+Strip 12: leaves=  144 direct_final=  144 legacy_ed11857=    0 cells=   3358 nfail=0 violations=0
+Strip 13: leaves=   96 direct_final=   96 legacy_ed11857=    0 cells=    762 nfail=0 violations=0
 
 VERDICT: PASS

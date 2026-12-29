@@ -130,17 +130,17 @@ def main():
     sub_leaves = tot["leaves"] - tot["p1"]
 
     sl = hdr("GLOBAL MIN POS SLACK")
-    s = re.search(r"\+([\d.e+-]+) at (\S+) \(hard_kr=([\d.]+) hex=([0-9a-f]{16}) > "
-                  r"hard_kt=([\d.]+) hex=([0-9a-f]{16})\)", sl)
+    s = re.search(r"\+([\d.e+-]+) at (\S+) \((hard_kr|min_slack_kr)=([\d.]+) hex=([0-9a-f]{16}) > "
+                  r"(hard_kt|min_slack_kt)=([\d.]+) hex=([0-9a-f]{16})\)", sl)
     need(s, "cannot parse global min slack line")
-    kr, kt = hex2f(s.group(4)), hex2f(s.group(6))
-    need("%.9f" % kr == s.group(3) and "%.9f" % kt == s.group(5), "slack hex/decimal mismatch")
+    kr_lbl, kr, kt = s.group(3), hex2f(s.group(5)), hex2f(s.group(8))
+    need("%.9f" % kr == s.group(4) and "%.9f" % kt == s.group(7), "slack hex/decimal mismatch")
     need(kr > kt, "global min slack is not positive")
     need("%.3e" % (kr - kt) == s.group(1), "slack value mismatch")
-    need("hard_kr=%s(hex=%s)" % (s.group(3), s.group(4)) in spot,
+    need("%s=%s(hex=%s)" % (kr_lbl, s.group(4), s.group(5)) in spot,
          "global min slack box not reproduced in the -O0 == -O2 spot-check archive")
     sid_of_min = int(s.group(2)[1:3])
-    need(any(r["sid"] == sid_of_min and r["kt"] >= F(s.group(5)) for r in rows),
+    need(any(r["sid"] == sid_of_min and r["kt"] >= F(s.group(7)) for r in rows),
          "min-slack strip id inconsistent with table")
 
     def c(n):

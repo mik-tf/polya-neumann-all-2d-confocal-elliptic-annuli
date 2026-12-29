@@ -21,19 +21,23 @@ gcc -O0 "${F[@]}" "$HERE/stage5_leaf_coords.c" -o "$OUT/stage5_leaf_coords"
 MATHH=$(cat "$HERE/$STEM.c" "$HERE/stage5_leaf_coords.c" | grep -c '#include *<math.h>' || true)
 FMA0=$(objdump -d "$OUT/${STEM}_O0" | grep -ciE '\bv?fn?m(add|sub)[0-9]*' || true)
 FMA2=$(objdump -d "$OUT/${STEM}_O2" | grep -ciE '\bv?fn?m(add|sub)[0-9]*' || true)
+SQ0=$(objdump -d "$OUT/${STEM}_O0" | grep -ciE '\bv?sqrt(sd|ss|pd|ps)\b' || true)
+SQ2=$(objdump -d "$OUT/${STEM}_O2" | grep -ciE '\bv?sqrt(sd|ss|pd|ps)\b' || true)
+X870=$(objdump -d "$OUT/${STEM}_O0" | grep -ciE '\bf(ld|st|stp|add|sub|mul|div|sqrt|com|ucom|abs|chs)\b' || true)
+X872=$(objdump -d "$OUT/${STEM}_O2" | grep -ciE '\bf(ld|st|stp|add|sub|mul|div|sqrt|com|ucom|abs|chs)\b' || true)
 N0=$(readelf -d "$OUT/${STEM}_O0" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | paste -sd, -)
 N2=$(readelf -d "$OUT/${STEM}_O2" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | paste -sd, -)
 
 echo "STAGE 5 INDEPENDENT CPU -O0 == -O2 BYTE-IDENTICAL SPOT-CHECK"
 echo "Compiler flags: gcc -std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror (-O0 vs -O2, zero -lm)"
-echo "Binary hygiene: math.h includes=$MATHH NEEDED_O0=[$N0] NEEDED_O2=[$N2] FMA_O0=$FMA0 FMA_O2=$FMA2"
+echo "Binary hygiene: math.h includes=$MATHH NEEDED_O0=[$N0] NEEDED_O2=[$N2] FMA_O0=$FMA0 FMA_O2=$FMA2 hwsqrt_O0=$SQ0 hwsqrt_O2=$SQ2 x87_O0=$X870 x87_O2=$X872"
 # The leaf generator must carry the certifier's 13-row strip table verbatim.
 rows() { grep -oE '\{ *[0-9]+, [0-9.]+, [0-9.]+, [0-9.]+, [0-9.]+, [0-9]+, [0-9]+\}' "$1" | tr -d ' '; }
 TABLE=MATCH
 if [ "$(rows "$HERE/$STEM.c")" != "$(rows "$HERE/stage5_leaf_coords.c")" ] || [ "$(rows "$HERE/$STEM.c" | wc -l)" != 13 ]; then TABLE=MISMATCH; fi
 echo "Strip table in stage5_leaf_coords.c: $TABLE"
 BAD=0
-if [ "$TABLE" != MATCH ] || [ "$MATHH" != 0 ] || [ "$FMA0" != 0 ] || [ "$FMA2" != 0 ] || [ "$N0" != "libc.so.6" ] || [ "$N2" != "libc.so.6" ]; then
+if [ "$TABLE" != MATCH ] || [ "$MATHH" != 0 ] || [ "$FMA0" != 0 ] || [ "$FMA2" != 0 ] || [ "$SQ0" != 0 ] || [ "$SQ2" != 0 ] || [ "$X870" != 0 ] || [ "$X872" != 0 ] || [ "$N0" != "libc.so.6" ] || [ "$N2" != "libc.so.6" ]; then
   BAD=1
 fi
 echo
@@ -44,7 +48,7 @@ BOXES=(
 "deepest_q6_strip2|s02_m02_h04_q223211"
 "focal_slit_strip2_high_kt|s02_m00_h09_q22002"
 "focal_slit_strip1|s01_m00_h31_q202"
-"lowest_slack_global|s02_m03_h01_q001"
+"lowest_slack_global|s02_m00_h10_q22321"
 "highest_internal_depth|s06_m01_h04_q02"
 "strip4_hardest|s04_m00_h07_q32133"
 "strip6_hardest|s06_m01_h12_q2"

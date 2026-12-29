@@ -25,7 +25,7 @@ every certified box). The master theorems are conditional on those certificate o
 - `GridCover`: order-abstract grid covering with a kernel-checked decision.
 - `BoxData`: certified boxes (thin staircase, outer bands, compact blocks, 13 final strips), scaled by 10^9.
 - `GluingCover`: `grid_ok`, `glue_cover`, `master_gluing`.
-- `Manifest`: certificate numbers as exact values (slab count 4,865,446,212; 48,646 leaves; 13 strips; minimum slack 4.154e-05; open-core area at most the total strip area).
+- `Manifest`: certificate numbers as exact values (slab count 2,259,606,544; 46,885 leaves; 13 strips; minimum slack 2.418e-08; open-core area at most the total strip area).
 - `EllipticCoordinates`: metric factor sinh^2 mu + sin^2 nu, orthogonality, Jacobian, area identity, Weyl term k^2 S / 8.
 - `NeumannCounting`: Hermite floor, 1D count, sum-of-products lower bound.
 - `FocalSlit`: continuity lemmas, limit lemma, slit multiplicity 4, outer monotonicity.

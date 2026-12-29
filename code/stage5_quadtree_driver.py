@@ -50,7 +50,8 @@ P5_STRIPS = {
 BOX_RE = re.compile(
     r"BOX \[[^\]]+\]x\[[^\]]+\] ok=(\d+) cells=(\d+) slabs=(\d+) "
     r"max_depth=(\d+) max_kt=([\d.]+) hard_kr=([\d.]+)\(hex=([0-9a-f]{16})\) "
-    r"hard_kt=([\d.]+)\(hex=([0-9a-f]{16})\) nfail=(\d+)"
+    r"hard_kt=([\d.]+)\(hex=([0-9a-f]{16})\) min_cell_kr=([\d.]+)\(hex=([0-9a-f]{16})\) "
+    r"min_slack_kr=([\d.]+)\(hex=([0-9a-f]{16})\) min_slack_kt=([\d.]+)\(hex=([0-9a-f]{16})\) nfail=(\d+)"
 )
 
 
@@ -128,7 +129,7 @@ def run_leaf(binary: str, sid: int, im: int, ih: int, qdigits: str,
         )
 
     ok_val = int(m.group(1))
-    nfail_val = int(m.group(10))
+    nfail_val = int(m.group(16))
     if cp.returncode == 0 and ok_val == 1 and nfail_val == 0:
         return [{
             "leaf_id": qid,
@@ -149,6 +150,12 @@ def run_leaf(binary: str, sid: int, im: int, ih: int, qdigits: str,
             "hard_kr_hex": m.group(7),
             "hard_kt": m.group(8),
             "hard_kt_hex": m.group(9),
+            "min_cell_kr": m.group(10),
+            "min_cell_kr_hex": m.group(11),
+            "min_slack_kr": m.group(12),
+            "min_slack_kr_hex": m.group(13),
+            "min_slack_kt": m.group(14),
+            "min_slack_kt_hex": m.group(15),
         }]
 
     if not (cp.returncode == 1 and ok_val == 0 and nfail_val == 1):
@@ -279,8 +286,10 @@ def scan_archived_tsvs(repo_root: Path) -> dict:
             nleaves += 1
             ncells += int(parts[idx["cells"]])
             nslabs += int(parts[idx["slabs"]])
-            kr = struct.unpack(">d", bytes.fromhex(parts[idx["hard_kr_hex"]]))[0]
-            kt = struct.unpack(">d", bytes.fromhex(parts[idx["hard_kt_hex"]]))[0]
+            kr_col = "min_slack_kr_hex" if "min_slack_kr_hex" in idx else "hard_kr_hex"
+            kt_col = "min_slack_kt_hex" if "min_slack_kt_hex" in idx else "hard_kt_hex"
+            kr = struct.unpack(">d", bytes.fromhex(parts[idx[kr_col]]))[0]
+            kt = struct.unpack(">d", bytes.fromhex(parts[idx[kt_col]]))[0]
             sl = kr - kt
             if min_slack is None or sl < min_slack:
                 min_slack = sl
@@ -377,6 +386,8 @@ def main() -> int:
         "ma_hex", "mb_hex", "ha_hex", "hb_hex",
         "ok", "cells", "slabs", "max_depth", "max_kt",
         "hard_kr", "hard_kr_hex", "hard_kt", "hard_kt_hex",
+        "min_cell_kr", "min_cell_kr_hex",
+        "min_slack_kr", "min_slack_kr_hex", "min_slack_kt", "min_slack_kt_hex",
     ]
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

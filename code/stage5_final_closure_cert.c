@@ -3859,6 +3859,11 @@ typedef struct {
     long deep_slabs;
     int deep_depth;
     double deep_ma, deep_mb, deep_ha, deep_hb, deep_kr, deep_kt;
+    int has_cell;
+    double min_cell_kr;
+    double min_slack;
+    double min_slack_kr;
+    double min_slack_kt;
 } p5_stats_t;
 
 static p5_stats_t G_STATS;
@@ -3866,6 +3871,22 @@ static p5_stats_t G_STATS;
 static void p5_record_leaf(double ma, double mb, double ha, double hb,
                            double kr, double kt, long leaf_slabs, int depth)
 {
+    if (!(kr > kt)) nfail++;
+    double slack = kr - kt;
+    if (!G_STATS.has_cell) {
+        G_STATS.has_cell = 1;
+        G_STATS.min_cell_kr = kr;
+        G_STATS.min_slack = slack;
+        G_STATS.min_slack_kr = kr;
+        G_STATS.min_slack_kt = kt;
+    } else {
+        if (kr < G_STATS.min_cell_kr) G_STATS.min_cell_kr = kr;
+        if (slack < G_STATS.min_slack) {
+            G_STATS.min_slack = slack;
+            G_STATS.min_slack_kr = kr;
+            G_STATS.min_slack_kt = kt;
+        }
+    }
     if (depth > G_STATS.max_depth) G_STATS.max_depth = depth;
     if (kt > G_STATS.max_kt) G_STATS.max_kt = kt;
     if (leaf_slabs > G_STATS.hard_slabs || (leaf_slabs == G_STATS.hard_slabs && kt > G_STATS.hard_kt)) {
@@ -4416,7 +4437,7 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
                             if (bulk_unimodal_tau_hi(b_bk, ko, eps2_lo, eps2_hi, eps1_lo, eps1_hi, rho_lo.lo, rho_hi.hi, &tu)) {
                                 double f_bk_lo = F_tp_trap_lo(b_bk, eps2_box);
                                 double df1 = fmax_(0.0, up1(F_2q_ok_hi - f_bk_lo));
-                                double df2 = isqrt(mul(pt(2.0), mul(pt(eps2_hi), pt(del_bk)))).hi;
+                                double df2 = isqrt(mul(pt(2.0), sub(pt(eps2_hi), pt(b_bk)))).hi;
                                 tau_cands[nbulk] = tu;
                                 df_cands[nbulk] = up1(((df1 < df2) ? df1 : df2) + dF_2q_B1_ok_hi);
                                 nbulk++;
@@ -4609,13 +4630,20 @@ int main(int argc, char **argv)
         long cells = 0, slabs = 0;
         int ok = cert_box_v5_rec(ma, mb, ha, hb, 0.0, q2max, 0, &cells, &slabs);
         if (!ok) nfail++;
-        uint64_t kr_bits = 0, kt_bits = 0;
+        uint64_t kr_bits = 0, kt_bits = 0, mkr_bits = 0, skr_bits = 0, skt_bits = 0;
         memcpy(&kr_bits, &G_STATS.hard_kr, 8);
         memcpy(&kt_bits, &G_STATS.hard_kt, 8);
-        printf("BOX [%.12f,%.12f]x[%.12f,%.12f] ok=%d cells=%ld slabs=%ld max_depth=%d max_kt=%.9f hard_kr=%.9f(hex=%016llx) hard_kt=%.9f(hex=%016llx) nfail=%ld\n",
+        memcpy(&mkr_bits, &G_STATS.min_cell_kr, 8);
+        memcpy(&skr_bits, &G_STATS.min_slack_kr, 8);
+        memcpy(&skt_bits, &G_STATS.min_slack_kt, 8);
+        printf("BOX [%.12f,%.12f]x[%.12f,%.12f] ok=%d cells=%ld slabs=%ld max_depth=%d max_kt=%.9f hard_kr=%.9f(hex=%016llx) hard_kt=%.9f(hex=%016llx) min_cell_kr=%.9f(hex=%016llx) min_slack_kr=%.9f(hex=%016llx) min_slack_kt=%.9f(hex=%016llx) nfail=%ld\n",
                ma, mb, ha, hb, ok, cells, slabs, G_STATS.max_depth, G_STATS.max_kt,
                G_STATS.hard_kr, (unsigned long long)kr_bits,
-               G_STATS.hard_kt, (unsigned long long)kt_bits, nfail);
+               G_STATS.hard_kt, (unsigned long long)kt_bits,
+               G_STATS.min_cell_kr, (unsigned long long)mkr_bits,
+               G_STATS.min_slack_kr, (unsigned long long)skr_bits,
+               G_STATS.min_slack_kt, (unsigned long long)skt_bits,
+               nfail);
         return (nfail == 0) ? 0 : 1;
     }
 

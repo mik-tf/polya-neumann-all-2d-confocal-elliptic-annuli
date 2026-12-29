@@ -89,6 +89,8 @@ def main() -> int:
         "ma_hex", "mb_hex", "ha_hex", "hb_hex",
         "ok", "cells", "slabs", "max_depth", "max_kt",
         "hard_kr", "hard_kr_hex", "hard_kt", "hard_kt_hex",
+        "min_cell_kr", "min_cell_kr_hex",
+        "min_slack_kr", "min_slack_kr_hex", "min_slack_kt", "min_slack_kt_hex",
     ]
     for k in req:
         if k not in idx:
@@ -136,7 +138,15 @@ def main() -> int:
         if not (kr > kt):
             die(f"Line {lineno}: strict reach > target failed for {qid} ({kr} <= {kt})")
 
-        slack = kr - kt
+        mkr = hex2f(parts[idx["min_cell_kr_hex"]])
+        skr = hex2f(parts[idx["min_slack_kr_hex"]])
+        skt = hex2f(parts[idx["min_slack_kt_hex"]])
+        if f"{mkr:.9f}" != parts[idx["min_cell_kr"]] or f"{skr:.9f}" != parts[idx["min_slack_kr"]] or f"{skt:.9f}" != parts[idx["min_slack_kt"]]:
+            die(f"Line {lineno}: min_cell/min_slack decimal/hex mismatch for {qid}")
+        if not (mkr > 0.0 and skr > skt):
+            die(f"Line {lineno}: per-cell strict reach > target failed for {qid} (min_cell_kr={mkr}, min_slack_kr={skr} <= min_slack_kt={skt})")
+
+        slack = skr - skt
         if min_slack is None or slack < min_slack:
             min_slack = slack
             min_slack_id = qid

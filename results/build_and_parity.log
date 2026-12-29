@@ -1,16 +1,23 @@
-=== Build and parity verification (2026-12-29T01:02:34Z) ===
+=== Build and parity verification (2026-12-29T07:50:46Z) ===
 Arch: x86_64
 GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
-[PASS] stage1_thin_ring_cert.c -O0: FMA=0
-[PASS] stage1_thin_ring_cert.c -O2: FMA=0
+[PASS] stage1_thin_ring_cert.c -O0: FMA=0 hwsqrt=0 x87=0
+[PASS] stage1_thin_ring_cert.c -O2: FMA=0 hwsqrt=0 x87=0
+[PASS] stage1_thin_ring_cert.c -O1 -fsanitize=undefined: FMA=0 hwsqrt=0 x87=0
 [PASS] stage1_thin_ring_cert.c: zero libm linkage (readelf -d clean)
-[PASS] stage1: -O0 == -O2 byte-identical (sha256=0896e5017339fdac886158efe3dee0abc9cefc10f48db5f1ebe1619e5bc02506)
-[PASS] stage5_ref24.c -O0: FMA=0
-[PASS] stage5_ref24.c -O2: FMA=0
+[PASS] stage1: -O0 == -O2 == UBSan byte-identical, ubsan_err_bytes=0 (sha256=0896e5017339fdac886158efe3dee0abc9cefc10f48db5f1ebe1619e5bc02506)
+[PASS] stage5_ref24.c -O0: FMA=0 hwsqrt=0 x87=0
+[PASS] stage5_ref24.c -O2: FMA=0 hwsqrt=0 x87=0
+[PASS] stage5_ref24.c -O1 -fsanitize=undefined: FMA=0 hwsqrt=0 x87=0
 [PASS] stage5_ref24.c: zero libm linkage (readelf -d clean)
-[PASS] ref24: -O0 == -O2 byte-identical (sha256=ca7626d1d656136fe7b37cc777e5ece06baa2705c613eaaa7f1747d579df6fd3)
+[PASS] ref24: -O0 == -O2 == UBSan byte-identical, ubsan_err_bytes=0 (sha256=ca7626d1d656136fe7b37cc777e5ece06baa2705c613eaaa7f1747d579df6fd3)
 [PASS] ref24: output identical to shipped results/stage5_ref24_O0.txt
 [PASS] stage1: output matches shipped results/stage1_thin_ring_cert_O0.txt
+[PASS] stage2to4_transcript_audit: stage2_hthin_and_outer_cert
+[PASS] stage2to4_transcript_audit: stage3_compact_core_cert
+[PASS] stage2to4_transcript_audit: stage4_compact_core_cert
+[PASS] stage4_parity_O0_O2_ubsan.txt: 21/21 blocks -O0 == -O2 == UBSan (FMA=0 hwsqrt=0 x87=0 libm=0)
+[PASS] stage5_spotcheck: 12/12 boxes -O0 == -O2 == UBSan (ubsan_err_bytes=0, nfail=0)
 code/build_and_verify.sh: OK
 code/c99_build_check.log: OK
 code/c99_cert.sh: OK
@@ -46,6 +53,7 @@ lean/PolyaNeumannConfocal2D/MasterAssembly.lean: OK
 lean/PolyaNeumannConfocal2D/NeumannCounting.lean: OK
 lean/README.md: OK
 lean/axioms.txt: OK
+lean/lake-manifest.json: OK
 lean/lakefile.toml: OK
 lean/lean-toolchain: OK
 lean/leanchecker_BoxData.txt: OK

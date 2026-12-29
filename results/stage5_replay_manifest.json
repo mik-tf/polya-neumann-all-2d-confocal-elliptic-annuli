@@ -2,11 +2,11 @@
   "schema": "stage5-deterministic-replay-manifest/1",
   "splitting_policy": "deterministic-integer-budget-only (zero wall-clock timeout)",
   "certifier_source": "code/stage5_final_closure_cert.c",
-  "certifier_source_sha256": "645229f7c2071447ab62cc020d9bcdf03916fa10af3b2804c5442012a006857c",
+  "certifier_source_sha256": "4073f1dbb1e4a79fc579157851f261effca1e1908e6a2f249ae538c04f5afe44",
   "driver_source": "code/stage5_quadtree_driver.py",
-  "driver_source_sha256": "bdec65a370c367aefefd9ec3710eebfdcc23b4b5f2d2b3c70cfdee9c868f0874",
+  "driver_source_sha256": "13027840a6035821620a4d4b6b40f95358354e06ea6da3dd139a7936896e4b3d",
   "verifier_source": "code/stage5_partition_verify.py",
-  "verifier_source_sha256": "b93e4eca0030ad63791d5d631052c517b88b3dec1ab83c8a048c91066c17bf7e",
+  "verifier_source_sha256": "a8617fcd9c22bf2cb4effb8c5c44e9e493e73f4ddfa18ed3758e6f0734685394",
   "compiler_flags": "-std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror",
   "parameters": {
     "max_qd": 6,
@@ -40,12 +40,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip01_leaves.tsv --expect-strips 1",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip01_leaves.tsv",
-      "archived_sha256": "b8ed0dd6db5347dc8bea4536ec885b3fc4b3f3597452ae7002e370efb45812d1",
-      "archived_leaves": 3439,
-      "archived_cells": 152766,
-      "archived_slabs": 302410065,
-      "min_slack": "1.609918349e-04",
-      "min_slack_leaf": "s01_m02_h26_q322"
+      "archived_sha256": "ff0796e2812cd889c92b89f964cbd47a4c92e7408461f939abb2af2999d7410e",
+      "archived_leaves": 1732,
+      "archived_cells": 72670,
+      "archived_slabs": 109110104,
+      "min_slack": "2.688251698e-06",
+      "min_slack_leaf": "s01_m05_h28_q22"
     },
     {
       "sid": 2,
@@ -72,12 +72,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip02_leaves.tsv --expect-strips 2",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip02_leaves.tsv",
-      "archived_sha256": "23d56214359ca689baf9c2d9a46987d0aa54eb902e4586a990d17004739c38de",
+      "archived_sha256": "147b6ab7a7526a0884dbda40ffcf9c2765a4b9a4e397379a8203abf88ac1217b",
       "archived_leaves": 30948,
-      "archived_cells": 375693,
-      "archived_slabs": 3260664185,
-      "min_slack": "4.154112776e-05",
-      "min_slack_leaf": "s02_m03_h01_q001"
+      "archived_cells": 245847,
+      "archived_slabs": 1538047100,
+      "min_slack": "2.417527867e-08",
+      "min_slack_leaf": "s02_m00_h10_q22321"
     },
     {
       "sid": 3,
@@ -104,12 +104,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip03_leaves.tsv --expect-strips 3",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip03_leaves.tsv",
-      "archived_sha256": "0dd033b7c476b71f6be66e366859c194508637456a1f0cbfdd15a9cb21c6fc65",
+      "archived_sha256": "6d33636b60b185a2aebb2fb0704b306425a3f81041edf85b1cc69804f30a9425",
       "archived_leaves": 1243,
-      "archived_cells": 47088,
-      "archived_slabs": 62960222,
-      "min_slack": "1.515329316e-04",
-      "min_slack_leaf": "s03_m02_h07_q1"
+      "archived_cells": 35910,
+      "archived_slabs": 42224333,
+      "min_slack": "2.329087738e-05",
+      "min_slack_leaf": "s03_m05_h30_q0"
     },
     {
       "sid": 4,
@@ -136,12 +136,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip04_leaves.tsv --expect-strips 4",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip04_leaves.tsv",
-      "archived_sha256": "320ab097481aa7413e03193ec8be803189af381df52a1e7f4f7711ff427169fc",
+      "archived_sha256": "21d37dbbabde7502edd951d8cef62ba1f69e5bf30b40e3428da89e2fea6c0c47",
       "archived_leaves": 6585,
-      "archived_cells": 99224,
-      "archived_slabs": 712587428,
-      "min_slack": "1.021773769e-04",
-      "min_slack_leaf": "s04_m00_h08_q03102"
+      "archived_cells": 70104,
+      "archived_slabs": 341246837,
+      "min_slack": "2.669336027e-06",
+      "min_slack_leaf": "s04_m05_h12_q3"
     },
     {
       "sid": 5,
@@ -168,12 +168,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip05_leaves.tsv --expect-strips 5",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip05_leaves.tsv",
-      "archived_sha256": "f6a7fcda4237ba50a0ffe58f8ee3294287db35fa93f991a805fd51054696d717",
+      "archived_sha256": "4d860a74888f506dc3162c787bdaf23ad4485561b14c5b2c054be7a885690c3c",
       "archived_leaves": 562,
-      "archived_cells": 23001,
-      "archived_slabs": 22314698,
-      "min_slack": "5.173999211e-04",
-      "min_slack_leaf": "s05_m07_h11"
+      "archived_cells": 22909,
+      "archived_slabs": 22284635,
+      "min_slack": "3.669700368e-05",
+      "min_slack_leaf": "s05_m03_h16_q1"
     },
     {
       "sid": 6,
@@ -200,12 +200,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip06_leaves.tsv --expect-strips 6",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip06_leaves.tsv",
-      "archived_sha256": "eca9a928c4693007afd22e0a92d35a3e65a354a75a634fad476689e386224f68",
+      "archived_sha256": "59e51936888aeeb5e794d037de465a1f25d11cb4e62b1ee2a3e6300a306fa9eb",
       "archived_leaves": 1713,
-      "archived_cells": 38656,
-      "archived_slabs": 127534941,
-      "min_slack": "4.602084209e-05",
-      "min_slack_leaf": "s06_m02_h06_q12"
+      "archived_cells": 38611,
+      "archived_slabs": 127232610,
+      "min_slack": "9.239424799e-06",
+      "min_slack_leaf": "s06_m05_h05_q122"
     },
     {
       "sid": 7,
@@ -232,12 +232,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip07_leaves.tsv --expect-strips 7",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip07_leaves.tsv",
-      "archived_sha256": "edf469096a974933a69b54e0d0d4f02c1dfa567c3688703b738fdbfc2f316c65",
+      "archived_sha256": "5b59a7b3bb8a4fe51605bb13278b8b22c76a9f4384468d9b203c15c031a1ec0c",
       "archived_leaves": 709,
-      "archived_cells": 36055,
-      "archived_slabs": 68645660,
-      "min_slack": "6.591530819e-04",
-      "min_slack_leaf": "s07_m03_h18_q01"
+      "archived_cells": 10905,
+      "archived_slabs": 7684971,
+      "min_slack": "3.970424837e-05",
+      "min_slack_leaf": "s07_m02_h22"
     },
     {
       "sid": 8,
@@ -264,12 +264,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip08_leaves.tsv --expect-strips 8",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip08_leaves.tsv",
-      "archived_sha256": "108144427cd1f29b8e945947c5bc7c201db4f0b48ddc46d93014c54e01a48560",
+      "archived_sha256": "3da921d719b00a92d9e7650bdf1da79c8b852e9433cd3c4331b8c0dc49d865e2",
       "archived_leaves": 1101,
-      "archived_cells": 25622,
-      "archived_slabs": 110680044,
-      "min_slack": "1.030291241e-04",
-      "min_slack_leaf": "s08_m02_h03_q32"
+      "archived_cells": 14746,
+      "archived_slabs": 36133450,
+      "min_slack": "7.265238105e-05",
+      "min_slack_leaf": "s08_m03_h00_q21"
     },
     {
       "sid": 9,
@@ -296,12 +296,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip09_leaves.tsv --expect-strips 9",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip09_leaves.tsv",
-      "archived_sha256": "138b855f998eb13e2474ebfef0335ebb6b804302e2612e27df6b27dd5b3482d1",
+      "archived_sha256": "6bbb164c10865b591a33a8fb30081c12bdaac3629a598ce67a9bb5cadf1eebf8",
       "archived_leaves": 1338,
-      "archived_cells": 31940,
-      "archived_slabs": 105974885,
-      "min_slack": "1.832020525e-04",
-      "min_slack_leaf": "s09_m01_h18_q2"
+      "archived_cells": 10292,
+      "archived_slabs": 15852247,
+      "min_slack": "9.333904927e-06",
+      "min_slack_leaf": "s09_m03_h18_q2"
     },
     {
       "sid": 10,
@@ -328,12 +328,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip10_leaves.tsv --expect-strips 10",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip10_leaves.tsv",
-      "archived_sha256": "07dd32033f814acff2733f4b14fa1853af43a2157136eff23f5c39f5a1553535",
+      "archived_sha256": "3c3297a1b3286ddd53257d090ca80a3a30bd22f03f264b84bb5664b3157b22b9",
       "archived_leaves": 501,
-      "archived_cells": 17230,
-      "archived_slabs": 56231713,
-      "min_slack": "5.576019457e-04",
-      "min_slack_leaf": "s10_m01_h13_q3"
+      "archived_cells": 5780,
+      "archived_slabs": 8591094,
+      "min_slack": "3.129028210e-05",
+      "min_slack_leaf": "s10_m02_h04_q2"
     },
     {
       "sid": 11,
@@ -360,12 +360,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip11_leaves.tsv --expect-strips 11",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip11_leaves.tsv",
-      "archived_sha256": "aae1affa0561012fc3e5de28db243838b01c19f509acc38a5c83626a878b0718",
+      "archived_sha256": "e9894abc8f5bf6ca403ef057c2bf4bd6ff1cd1edcd6f5695a93e6b07f79c937c",
       "archived_leaves": 213,
-      "archived_cells": 5979,
-      "archived_slabs": 19089130,
-      "min_slack": "1.824894186e-03",
-      "min_slack_leaf": "s11_m02_h10_q0"
+      "archived_cells": 2479,
+      "archived_slabs": 4161741,
+      "min_slack": "9.727159750e-05",
+      "min_slack_leaf": "s11_m00_h08_q3"
     },
     {
       "sid": 12,
@@ -392,12 +392,12 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip12_leaves.tsv --expect-strips 12",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip12_leaves.tsv",
-      "archived_sha256": "65710f48908064197fa20c0b6a082a460fcb1a15f717b10828be20558a276f19",
-      "archived_leaves": 198,
-      "archived_cells": 5380,
-      "archived_slabs": 13442721,
-      "min_slack": "2.014693971e-03",
-      "min_slack_leaf": "s12_m01_h09_q3"
+      "archived_sha256": "c216c690d7cfc4cab8cae214cbc1114ce901d7d7150058d75011daee211a0744",
+      "archived_leaves": 144,
+      "archived_cells": 3358,
+      "archived_slabs": 5226873,
+      "min_slack": "2.985387487e-04",
+      "min_slack_leaf": "s12_m04_h09"
     },
     {
       "sid": 13,
@@ -424,12 +424,29 @@
       "verify_cmd": "python3 code/stage5_partition_verify.py results/stage5_strip13_leaves.tsv --expect-strips 13",
       "status": "archived_and_partition_verified",
       "archived_tsv": "results/stage5_strip13_leaves.tsv",
-      "archived_sha256": "0b09bc2dad70908be016a795f17a89e0a7a140c8e879c61be7d5b563c768b2c7",
+      "archived_sha256": "5fd0252a17ffe7a9e71747eb41278cd102a86baea1a21b50d02ab4647bdc2861",
       "archived_leaves": 96,
-      "archived_cells": 1025,
-      "archived_slabs": 2910520,
-      "min_slack": "4.379487118e-04",
-      "min_slack_leaf": "s13_m05_h06"
+      "archived_cells": 762,
+      "archived_slabs": 1810549,
+      "min_slack": "1.396143805e-04",
+      "min_slack_leaf": "s13_m04_h00"
     }
-  ]
+  ],
+  "totals": {
+    "strips": 13,
+    "root_cells": 2512,
+    "root_direct": 1273,
+    "root_split": 1239,
+    "archived_leaves": 46885,
+    "direct_final_leaves": 46885,
+    "legacy_leaves": 0,
+    "archived_cells": 534373,
+    "archived_slabs": 2259606544,
+    "global_min_slack": "2.417527867e-08",
+    "global_min_slack_leaf": "s02_m00_h10_q22321",
+    "global_min_slack_kr": "6849.678695994",
+    "global_min_slack_kr_hex": "40bac1adbf054b55",
+    "global_min_slack_kt": "6849.678695970",
+    "global_min_slack_kt_hex": "40bac1adbf04e380"
+  }
 }

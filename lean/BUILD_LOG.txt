@@ -1,15 +1,20 @@
 Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
 Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
 command: lake build
-⚠ [10/20] Replayed PolyaNeumannConfocal2D.NeumannCounting
+✔ [2/20] Built PolyaNeumannConfocal2D.GridCover (1.3s)
+✔ [4/20] Built PolyaNeumannConfocal2D.EllipticCoordinates (1.8s)
+✔ [6/20] Built PolyaNeumannConfocal2D.BoxData (814ms)
+⚠ [8/20] Built PolyaNeumannConfocal2D.NeumannCounting (2.2s)
 warning: PolyaNeumannConfocal2D/NeumannCounting.lean:74:49: Variable name `hp` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hp
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [14/20] Built PolyaNeumannConfocal2D.Manifest (263ms)
-✔ [16/20] Built PolyaNeumannConfocal2D.MasterAssembly (266ms)
-✔ [18/20] Built PolyaNeumannConfocal2D (200ms)
+✔ [10/20] Built PolyaNeumannConfocal2D.Manifest (799ms)
+✔ [12/20] Built PolyaNeumannConfocal2D.FocalSlit (2.4s)
+✔ [14/20] Built PolyaNeumannConfocal2D.GluingCover (26s)
+✔ [16/20] Built PolyaNeumannConfocal2D.MasterAssembly (640ms)
+✔ [18/20] Built PolyaNeumannConfocal2D (393ms)
 Build completed successfully (20 jobs).
 exit_code: 0
