@@ -132,9 +132,59 @@ for sname in stage2_hthin_and_outer_cert stage3_compact_core_cert stage4_compact
 done
 grep -q "STAGE 4 PARITY VERDICT: PASS (21/21 blocks, -O0 == -O2 == UBSan byte-identical, zero UBSan diagnostics, NFAIL = 0)" "${PAPER_DIR}/results/stage4_parity_O0_O2_ubsan.txt"
 log "[PASS] stage4_parity_O0_O2_ubsan.txt: 21/21 blocks -O0 == -O2 == UBSan (FMA=0 hwsqrt=0 x87=0 libm=0)"
-grep -q "SPOT-CHECK VERDICT: PASS (12/12 boxes, -O0 == -O2 byte-identical, nfail = 0)" "${PAPER_DIR}/results/stage5_spotcheck_O0_eq_O2.txt"
-grep -q "SPOT-CHECK UBSAN VERDICT: PASS (12/12 boxes, zero UBSan diagnostics, nfail = 0)" "${PAPER_DIR}/results/stage5_spotcheck_ubsan.txt"
-log "[PASS] stage5_spotcheck: 12/12 boxes -O0 == -O2 == UBSan (ubsan_err_bytes=0, nfail=0)"
+python3 - "${PAPER_DIR}" <<'PY'
+import re, sys
+
+root = sys.argv[1]
+o0_txt = open(f"{root}/results/stage5_spotcheck_O0_eq_O2.txt").read()
+ub_txt = open(f"{root}/results/stage5_spotcheck_ubsan.txt").read()
+sh_txt = open(f"{root}/code/stage5_spotcheck.sh").read()
+
+assert "SPOT-CHECK VERDICT: PASS (12/12 boxes, -O0 == -O2 byte-identical, nfail = 0)" in o0_txt, "missing O0==O2 pass banner"
+assert "SPOT-CHECK UBSAN VERDICT: PASS (12/12 boxes, zero UBSan diagnostics, nfail = 0)" in ub_txt, "missing UBSan pass banner"
+assert "math.h includes=0 NEEDED_O0=[libc.so.6] NEEDED_O2=[libc.so.6] FMA_O0=0 FMA_O2=0 hwsqrt_O0=0 hwsqrt_O2=0 x87_O0=0 x87_O2=0" in o0_txt, "O0==O2 hygiene mismatch"
+assert "Strip table in stage5_leaf_coords.c: MATCH" in o0_txt, "strip table mismatch"
+assert "Binary hygiene: math.h includes=0 FMA_UBSAN=0" in ub_txt, "UBSan hygiene mismatch"
+
+m_boxes = re.search(r"BOXES=\(\n(.*?)\n\)", sh_txt, re.S)
+assert m_boxes, "BOXES not found in stage5_spotcheck.sh"
+expected = re.findall(r'"([^"|]+)\|([^"]+)"', m_boxes.group(1))
+assert len(expected) == 12, f"expected 12 boxes in script, got {len(expected)}"
+
+def parse_cases(txt, kind):
+    cases = {}
+    cur = None
+    for line in txt.splitlines():
+        m = re.match(r"^\[(\d+)/12\]\s+(PASS|FAIL)\s+\|\s+(\S+)\s+\|\s+(\S+)\s+\|\s+(.*)$", line)
+        if m:
+            idx = int(m.group(1))
+            assert m.group(2) == "PASS", f"{kind} case {idx} status {m.group(2)}"
+            cur = idx
+            cases[idx] = {"label": m.group(3), "qid": m.group(4), "meta": m.group(5).strip(), "payload": []}
+        elif cur is not None:
+            if not line.strip() or line.startswith("SPOT-CHECK"):
+                cur = None
+            else:
+                assert line.startswith("    "), f"{kind} case {cur} unexpected line: {line}"
+                cases[cur]["payload"].append(line)
+    assert sorted(cases) == list(range(1, 13)), f"{kind} missing cases: {sorted(cases)}"
+    return cases
+
+c_o0 = parse_cases(o0_txt, "O0_eq_O2")
+c_ub = parse_cases(ub_txt, "UBSan")
+
+for idx, (exp_label, exp_qid) in enumerate(expected, 1):
+    a, b = c_o0[idx], c_ub[idx]
+    assert (a["label"], a["qid"]) == (exp_label, exp_qid), f"O0 case {idx} mismatch: {a} vs {(exp_label, exp_qid)}"
+    assert (b["label"], b["qid"]) == (exp_label, exp_qid), f"UBSan case {idx} mismatch: {b} vs {(exp_label, exp_qid)}"
+    assert a["meta"] == "O0==O2:True rc_O0=0 rc_O2=0", f"O0 case {idx} bad meta: {a['meta']}"
+    assert b["meta"] == "ubsan_err_bytes=0", f"UBSan case {idx} bad meta: {b['meta']}"
+    assert a["payload"], f"O0 case {idx} empty payload"
+    assert a["payload"] == b["payload"], f"case {idx} ({exp_label} {exp_qid}) payload mismatch between -O0/-O2 and UBSan"
+    joined = "\n".join(a["payload"])
+    assert "ok=1" in joined and "nfail=0" in joined, f"case {idx} missing ok=1/nfail=0"
+PY
+log "[PASS] stage5_spotcheck: 12/12 boxes -O0 == -O2 == UBSan (case-by-case payload match, ubsan_err_bytes=0, nfail=0)"
 
 # 5. Verify the shipped digests (results/SHA256SUMS.txt covers code/, lean/ and results/ except this script's own log)
 if [[ -f "${PAPER_DIR}/results/SHA256SUMS.txt" ]]; then

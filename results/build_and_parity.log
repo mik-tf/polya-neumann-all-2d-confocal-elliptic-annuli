@@ -1,4 +1,4 @@
-=== Build and parity verification (2026-12-29T07:50:46Z) ===
+=== Build and parity verification (2026-12-29T08:10:34Z) ===
 Arch: x86_64
 GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 [PASS] stage1_thin_ring_cert.c -O0: FMA=0 hwsqrt=0 x87=0
@@ -17,7 +17,7 @@ GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 [PASS] stage2to4_transcript_audit: stage3_compact_core_cert
 [PASS] stage2to4_transcript_audit: stage4_compact_core_cert
 [PASS] stage4_parity_O0_O2_ubsan.txt: 21/21 blocks -O0 == -O2 == UBSan (FMA=0 hwsqrt=0 x87=0 libm=0)
-[PASS] stage5_spotcheck: 12/12 boxes -O0 == -O2 == UBSan (ubsan_err_bytes=0, nfail=0)
+[PASS] stage5_spotcheck: 12/12 boxes -O0 == -O2 == UBSan (case-by-case payload match, ubsan_err_bytes=0, nfail=0)
 code/build_and_verify.sh: OK
 code/c99_build_check.log: OK
 code/c99_cert.sh: OK

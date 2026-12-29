@@ -1,9 +1,10 @@
 STAGE 5 INDEPENDENT CPU -O0 == -O2 BYTE-IDENTICAL SPOT-CHECK
+Selection: 12 boxes (9 archived leaves + 3 refined child sub-boxes 01, 02, 07, matching Table 18)
 Compiler flags: gcc -std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror (-O0 vs -O2, zero -lm)
 Binary hygiene: math.h includes=0 NEEDED_O0=[libc.so.6] NEEDED_O2=[libc.so.6] FMA_O0=0 FMA_O2=0 hwsqrt_O0=0 hwsqrt_O2=0 x87_O0=0 x87_O2=0
 Strip table in stage5_leaf_coords.c: MATCH
 
-[01/12] PASS | highest_kt_global         | s04_m00_h07_q32112     | O0==O2:True rc_O0=0 rc_O2=0
+[01/12] PASS | strip4_child_q5_a         | s04_m00_h07_q32112     | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.083593750000,0.083984375000]x[1.880859375000,1.883593750000] ok=1 cells=2 slabs=13475 max_depth=1 max_kt=5387.891744695 hard_kr=5388.018672419(hex=40b50c04c7b73459) hard_kt=5387.891744695(hex=40b50be449615d0e) min_cell_kr=5387.956701312(hex=40b50bf4ea608d60) min_slack_kr=5387.956701312(hex=40b50bf4ea608d60) min_slack_kt=5387.891744695(hex=40b50be449615d0e) nfail=0
 [02/12] PASS | deepest_q6_strip2         | s02_m02_h04_q223211    | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.027148437500,0.027343750000]x[1.642832031250,1.644233398438] ok=1 cells=1 slabs=8525 max_depth=0 max_kt=5047.500000000 hard_kr=5047.558647321(hex=40b3b78f0382c6ff) hard_kt=5047.500000000(hex=40b3b78000000000) min_cell_kr=5047.558647321(hex=40b3b78f0382c6ff) min_slack_kr=5047.558647321(hex=40b3b78f0382c6ff) min_slack_kt=5047.500000000(hex=40b3b78000000000) nfail=0
@@ -13,7 +14,7 @@ Strip table in stage5_leaf_coords.c: MATCH
     BOX [0.000000000000,0.001171875000]x[1.187695312500,1.191796875000] ok=1 cells=8 slabs=25018 max_depth=3 max_kt=3026.250000000 hard_kr=3020.835008684(hex=40a799ab86421b09) hard_kt=3020.625000000(hex=40a7994000000000) min_cell_kr=3008.781183359(hex=40a7818ff743e639) min_slack_kr=3026.252433313(hex=40a7a4813ef07156) min_slack_kt=3026.250000000(hex=40a7a48000000000) nfail=0
 [05/12] PASS | lowest_slack_global       | s02_m00_h10_q22321     | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.001953125000,0.002343750000]x[2.180957031250,2.183759765625] ok=1 cells=4 slabs=41808 max_depth=2 max_kt=6849.678695970 hard_kr=6849.681877871(hex=40bac1ae8f8c5299) hard_kt=6849.678695970(hex=40bac1adbf04e380) min_cell_kr=6849.678695994(hex=40bac1adbf054b55) min_slack_kr=6849.678695994(hex=40bac1adbf054b55) min_slack_kt=6849.678695970(hex=40bac1adbf04e380) nfail=0
-[06/12] PASS | highest_internal_depth    | s06_m01_h04_q02        | O0==O2:True rc_O0=0 rc_O2=0
+[06/12] PASS | strip6_sample_q2          | s06_m01_h04_q02        | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.166666666667,0.170833333333]x[1.565234375000,1.586718750000] ok=1 cells=32 slabs=107256 max_depth=5 max_kt=3661.875000000 hard_kr=3662.111707214(hex=40ac9c3931b01c8d) hard_kt=3661.875000000(hex=40ac9bc000000000) min_cell_kr=3561.955074962(hex=40abd3e8ff95de5b) min_slack_kr=3595.680740519(hex=40ac175c8a057873) min_slack_kt=3595.625000000(hex=40ac174000000000) nfail=0
 [07/12] PASS | strip4_hardest            | s04_m00_h07_q32133     | O0==O2:True rc_O0=0 rc_O2=0
     BOX [0.083984375000,0.084375000000]x[1.886328125000,1.889062500000] ok=1 cells=2 slabs=13881 max_depth=1 max_kt=5407.841466296 hard_kr=5408.064259506(hex=40b52010734f9dc9) hard_kt=5407.841466296(hex=40b51fd76a55cc52) min_cell_kr=5408.018976609(hex=40b52004dba6ad24) min_slack_kr=5408.018976609(hex=40b52004dba6ad24) min_slack_kt=5407.841466296(hex=40b51fd76a55cc52) nfail=0

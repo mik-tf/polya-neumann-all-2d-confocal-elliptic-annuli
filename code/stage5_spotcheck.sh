@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Stage 5 sampled re-run: build stage5_final_closure_cert.c at -O0 and at -O2 with the zero-libm,
-# zero-FMA C99 flags, re-certify twelve sampled boxes of the Stage 5 run with both binaries, and
-# require byte-identical reports. Each box is the exact production leaf named by its quadtree id:
-# stage5_leaf_coords.c rebuilds its four doubles from the strip table and the binary midpoints and
-# prints them with %.17g, so atof reads back the same doubles. The output is deterministic (no
-# timings), so it is compared as text with results/stage5_spotcheck_O0_eq_O2.txt. Exit 0 only if
-# every box passes.
+# zero-FMA C99 flags, re-certify twelve sampled boxes (nine archived production leaves and three
+# refined child sub-boxes of archived leaves, matching Table 18) with both binaries, and require
+# byte-identical reports. stage5_leaf_coords.c rebuilds each quadtree box's four doubles from the
+# strip table and the binary midpoints and prints them with %.17g, so atof reads back the same
+# doubles. The output is deterministic (no timings), so it is compared as text with
+# results/stage5_spotcheck_O0_eq_O2.txt. Exit 0 only if every box passes.
 # Usage: stage5_spotcheck.sh <scratch-dir>
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,6 +29,7 @@ N0=$(readelf -d "$OUT/${STEM}_O0" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sor
 N2=$(readelf -d "$OUT/${STEM}_O2" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | paste -sd, -)
 
 echo "STAGE 5 INDEPENDENT CPU -O0 == -O2 BYTE-IDENTICAL SPOT-CHECK"
+echo "Selection: 12 boxes (9 archived leaves + 3 refined child sub-boxes 01, 02, 07, matching Table 18)"
 echo "Compiler flags: gcc -std=c99 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -Wall -Wextra -Werror (-O0 vs -O2, zero -lm)"
 echo "Binary hygiene: math.h includes=$MATHH NEEDED_O0=[$N0] NEEDED_O2=[$N2] FMA_O0=$FMA0 FMA_O2=$FMA2 hwsqrt_O0=$SQ0 hwsqrt_O2=$SQ2 x87_O0=$X870 x87_O2=$X872"
 # The leaf generator must carry the certifier's 13-row strip table verbatim.
@@ -44,12 +45,12 @@ echo
 
 # name | quadtree id (a bare cell id sNN_mMM_hHH is run as a whole root cell with --cell)
 BOXES=(
-"highest_kt_global|s04_m00_h07_q32112"
+"strip4_child_q5_a|s04_m00_h07_q32112"
 "deepest_q6_strip2|s02_m02_h04_q223211"
 "focal_slit_strip2_high_kt|s02_m00_h09_q22002"
 "focal_slit_strip1|s01_m00_h31_q202"
 "lowest_slack_global|s02_m00_h10_q22321"
-"highest_internal_depth|s06_m01_h04_q02"
+"strip6_sample_q2|s06_m01_h04_q02"
 "strip4_hardest|s04_m00_h07_q32133"
 "strip6_hardest|s06_m01_h12_q2"
 "strip8_hardest|s08_m02_h11_q23"
