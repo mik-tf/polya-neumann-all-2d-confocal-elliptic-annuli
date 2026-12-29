@@ -1,0 +1,24 @@
+STAGE 5 TAIL-THRESHOLD AUDIT ACROSS ALL 13 STRIPS (FINAL code/stage5_final_closure_cert.c)
+Checks 100% of archived leaves in results/stage5_strip01..13_leaves.tsv at ko = hard_kr under final find_p5_best_kout0
+
+TOTAL LEAVES AUDITED         : 48646
+TAIL VIOLATIONS              : 0 (kn > hard_kr)
+WHOLE-LEAF TAIL CHECK PASS   : 42822 (s4_mono=8, unified=42814, decoupled=0, fail=0)
+DIRECT FINAL-CERTIFIER LEAVES: 3318 (rc1+rc2+check4+spotcheck leaves executed under final code/stage5_final_closure_cert.c)
+SUBGRID D<=3 TAIL CHECK PASS : 2506 (subgrid_d3_check fail=0)
+
+Strip 01: leaves= 3439 oneshot_whole= 3396 recert_final=   0 subgrid_d3=  43 violations=0
+Strip 02: leaves=30948 oneshot_whole=30297 recert_final=   2 subgrid_d3= 649 violations=0
+Strip 03: leaves= 1243 oneshot_whole=  533 recert_final= 143 subgrid_d3= 567 violations=0
+Strip 04: leaves= 6585 oneshot_whole= 4724 recert_final= 757 subgrid_d3=1104 violations=0
+Strip 05: leaves=  562 oneshot_whole=   61 recert_final= 485 subgrid_d3=  16 violations=0
+Strip 06: leaves= 1713 oneshot_whole=   58 recert_final=1610 subgrid_d3=  45 violations=0
+Strip 07: leaves=  709 oneshot_whole=  620 recert_final=  76 subgrid_d3=  13 violations=0
+Strip 08: leaves= 1101 oneshot_whole=  858 recert_final= 229 subgrid_d3=  14 violations=0
+Strip 09: leaves= 1338 oneshot_whole= 1327 recert_final=   5 subgrid_d3=   6 violations=0
+Strip 10: leaves=  501 oneshot_whole=  485 recert_final=   6 subgrid_d3=  10 violations=0
+Strip 11: leaves=  213 oneshot_whole=  209 recert_final=   0 subgrid_d3=   4 violations=0
+Strip 12: leaves=  198 oneshot_whole=  174 recert_final=   4 subgrid_d3=  20 violations=0
+Strip 13: leaves=   96 oneshot_whole=   80 recert_final=   1 subgrid_d3=  15 violations=0
+
+VERDICT: PASS

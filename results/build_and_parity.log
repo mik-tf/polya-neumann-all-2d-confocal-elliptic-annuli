@@ -1,4 +1,4 @@
-=== Build and parity verification (2026-12-28T16:09:25Z) ===
+=== Build and parity verification (2026-12-29T01:02:34Z) ===
 Arch: x86_64
 GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 [PASS] stage1_thin_ring_cert.c -O0: FMA=0
@@ -81,5 +81,6 @@ results/stage5_strip11_leaves.tsv: OK
 results/stage5_strip12_leaves.tsv: OK
 results/stage5_strip13_leaves.tsv: OK
 results/stage5_strip_summary.txt: OK
+results/stage5_tail_threshold_audit.txt: OK
 [PASS] sha256sum -c results/SHA256SUMS.txt
 ALL BUILD AND PARITY CHECKS PASSED.

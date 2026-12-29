@@ -44,7 +44,7 @@ BOXES=(
 "deepest_q6_strip2|s02_m02_h04_q223211"
 "focal_slit_strip2_high_kt|s02_m00_h09_q22002"
 "focal_slit_strip1|s01_m00_h31_q202"
-"lowest_slack_global|s02_m02_h09_q22023"
+"lowest_slack_global|s02_m03_h01_q001"
 "highest_internal_depth|s06_m01_h04_q02"
 "strip4_hardest|s04_m00_h07_q32133"
 "strip6_hardest|s06_m01_h12_q2"

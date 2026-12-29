@@ -2422,38 +2422,77 @@ static int find_compact_bptp_kout0(double ma, double mb, double ha, double hb,
     return 1;
 }
 
-static double vaaler_vdc_outer_deg_hi(const vaaler_deg_t *v, double mus_min, double mu2_min, double ko)
+typedef struct {
+    int valid;
+    double mus_min, mu2_min;
+    double c2_lo[16][4505];
+    int m_max_cap[16];
+    double tau_s_lo;
+    double c_t_hi;
+} vdc_cache_t;
+static vdc_cache_t G_VDC_CACHE;
+
+static void vdc_cache_prepare(double mus_min, double mu2_min)
 {
-    iv KO = pt(ko);
+    if (G_VDC_CACHE.valid && G_VDC_CACHE.mus_min == mus_min && G_VDC_CACHE.mu2_min == mu2_min) return;
+    G_VDC_CACHE.valid = 0;
+    G_VDC_CACHE.mus_min = mus_min;
+    G_VDC_CACHE.mu2_min = mu2_min;
     iv ems = eexp(mus_min), emms = divp(pt(1.0), ems);
     iv a_s = mul(pt(0.5), sub(ems, emms));
     iv em2 = eexp(mu2_min), emm2 = divp(pt(1.0), em2);
     iv A2  = mul(pt(0.5), sub(em2, emm2));
     iv tau_s = divp(pt(a_s.lo), isqrt(add(mul(a_s, a_s), pt(1.0))));
-    if (!(tau_s.lo > 0.0)) return 1e9;
+    if (!(tau_s.lo > 0.0)) return;
+    G_VDC_CACHE.tau_s_lo = tau_s.lo;
+    iv c_t = mul(mul(pt(2.0), divp(pt(1.0), PI)), mul(isqrt(add(mul(A2, A2), pt(1.0))), eexp(-mu2_min)));
+    G_VDC_CACHE.c_t_hi = c_t.hi;
+    /* phip_max <= 300 => m_max <= 15*300 + 2 = 4502 */
+    int max_m_all = (int)(up1(15.0 * 300.0 + 1.0));
+    if (max_m_all > 4504) max_m_all = 4504;
+    iv tau3_pi2 = mul(mul(PI, PI), mul(pt(tau_s.lo), mul(pt(tau_s.lo), pt(tau_s.lo))));
+    double pi2_hi = mul(pt(0.5), PI).hi;
+    for (int j = 1; j <= 15; j++) {
+        int m_lim = (int)(up1((double)j * 300.0 + 1.0));
+        if (m_lim > 4504) m_lim = 4504;
+        G_VDC_CACHE.m_max_cap[j] = m_lim;
+        for (int m = j; m <= m_lim; m++) {
+            double lhs = (m == j) ? (double)j : dn1((double)m - 0.5);
+            iv th_cand = divp(mul(PI, pt((double)j)), mul(pt(2.0), mul(pt(tau_s.lo), pt(lhs))));
+            double th_hi = fmin_(pi2_hi, th_cand.hi);
+            iv th3 = mul(pt(th_hi), mul(pt(th_hi), pt(th_hi)));
+            double sin_hi = fmin_(1.0, th_hi);
+            iv c2_blk = divp(tau3_pi2, mul(th3, pt(sin_hi)));
+            G_VDC_CACHE.c2_lo[j][m] = c2_blk.lo;
+        }
+    }
+    G_VDC_CACHE.valid = 1;
+}
 
+static double vaaler_vdc_outer_deg_hi(const vaaler_deg_t *v, double mus_min, double mu2_min, double ko)
+{
+    vdc_cache_prepare(mus_min, mu2_min);
+    if (!G_VDC_CACHE.valid) return 1e9;
+    iv KO = pt(ko);
     double best = 1e300;
     static const double ETAS[8] = {0.005, 0.015, 0.03, 0.06, 0.10, 0.15, 0.22, 0.35};
     for (int ie = 0; ie < 8; ie++) {
         iv ETA = pt(ETAS[ie]);
         iv th_cap = isqrt(ETA);
-        iv phip_max = divp(PI, mul(mul(pt(2.0), pt(tau_s.lo)), pt(th_cap.lo)));
+        iv phip_max = divp(PI, mul(mul(pt(2.0), pt(G_VDC_CACHE.tau_s_lo)), pt(th_cap.lo)));
         if (phip_max.hi > 300.0) continue;
 
+        iv n_tail = add(pt(1.0), divp(mul(pt(G_VDC_CACHE.c_t_hi), mul(KO, mul(ETA, isqrt(ETA)))), pt(3.0)));
+        double tail_hi = mul(pt(v->two_qmax_hi), pt(n_tail.hi)).hi;
+        if (divp(pt(tail_hi), KO).lo >= best) continue;
         double tot_hi = 0.0;
+        int skip_ie = 0;
         for (int j = 1; j <= v->N; j++) {
             iv amp = pt(up1(2.0 * v->amp[j - 1]));
             int m_max = (int)(up1((double)j * phip_max.hi + 0.5));
             double sj_hi = 1.0;
             for (int m = j; m <= m_max; m++) {
-                double lhs = (m == j) ? (double)j : dn1((double)m - 0.5);
-                iv th_cand = divp(mul(PI, pt((double)j)), mul(pt(2.0), mul(pt(tau_s.lo), pt(lhs))));
-                double th_hi = fmin_(mul(pt(0.5), PI).hi, th_cand.hi);
-                iv th3 = mul(pt(th_hi), mul(pt(th_hi), pt(th_hi)));
-                double sin_hi = fmin_(1.0, th_hi);
-                iv c2_blk = divp(mul(mul(PI, PI), mul(pt(tau_s.lo), mul(pt(tau_s.lo), pt(tau_s.lo)))),
-                                 mul(th3, pt(sin_hi)));
-                iv l2j = divp(mul(pt((double)j), pt(c2_blk.lo)), KO);
+                iv l2j = divp(mul(pt((double)j), pt(G_VDC_CACHE.c2_lo[j][m])), KO);
                 iv del = isqrt(divp(l2j, PI));
                 if (del.lo > 0.25) del = pt(0.25);
                 iv res_b = add(pt(1.0), divp(mul(pt(2.0), pt(del.hi)), pt(l2j.lo)));
@@ -2461,10 +2500,9 @@ static double vaaler_vdc_outer_deg_hi(const vaaler_deg_t *v, double mus_min, dou
                 sj_hi = up1(sj_hi + add(res_b, non_b).hi);
             }
             tot_hi = up1(tot_hi + mul(amp, pt(sj_hi)).hi);
+            if (divp(pt(up1(tot_hi + tail_hi)), KO).lo >= best) { skip_ie = 1; break; }
         }
-        iv c_t = mul(mul(pt(2.0), divp(pt(1.0), PI)), mul(isqrt(add(mul(A2, A2), pt(1.0))), eexp(-mu2_min)));
-        iv n_tail = add(pt(1.0), divp(mul(pt(c_t.hi), mul(KO, mul(ETA, isqrt(ETA)))), pt(3.0)));
-        double tail_hi = mul(pt(v->two_qmax_hi), pt(n_tail.hi)).hi;
+        if (skip_ie) continue;
         double val = divp(pt(up1(tot_hi + tail_hi)), KO).hi;
         if (val < best) best = val;
     }
@@ -2839,6 +2877,10 @@ static int find_p4_hybrid_kout0(double ma, double mb, double ha, double hb, doub
 }
 
 
+static double F_prime_v_hi(double v, double eps2_lo);
+static double psi_prime_v_lo(double v, double eps2_lo, double eps2_hi, double vh_min);
+static double psi_prime_top_lo(double l2_d, double eps2_lo, double eps2_hi);
+
 /* Stage 4 Decoupled Outer Stage 4 with Vaaler N in {7, 15} + Airy First-Zero TP! */
 static int find_p4_decoupled_outer_kout0(double ma, double ha_min, double hb_val, double *kout0_out)
 {
@@ -2892,16 +2934,32 @@ static int find_p4_decoupled_outer_kout0(double ma, double ha_min, double hb_val
                                 double saw_hi = 0.0;
                                 {
                                     double cur_v = v_s.lo;
-                                    while (up1(2.0 * cur_v) < vh_min) {
-                                        double nxt_v = dn1(2.0 * cur_v), gap_lo = dn1(vh_min - nxt_v);
-                                        if (!(gap_lo > 0.0)) break;
-                                        saw_hi = up1(saw_hi + divp(mul(PI, pt(0.5)), mul(pt(16.0), mul(pt(ko), mul(isqrt(pt(cur_v)), isqrt(pt(gap_lo)))))).hi);
+                                    while (up1(2.0 * cur_v) < 0.85 * vh_min) {
+                                        double nxt_v = dn1(2.0 * cur_v);
+                                        double fp = F_prime_v_hi(cur_v, 0.0);
+                                        double psip = psi_prime_v_lo(nxt_v, 0.0, eps2_hi.hi, vh_min);
+                                        if (!(psip > 0.0 && fp < 1e100)) { saw_hi = 1e300; break; }
+                                        saw_hi = up1(saw_hi + divp(pt(fp), mul(pt(8.0), mul(pt(ko), pt(psip)))).hi);
                                         cur_v = nxt_v;
                                     }
-                                    double A_d = 0.5 / sqrt_seed(vh_min), B_d = (3.14159265 * 0.5) / (16.0 * ko * sqrt_seed(cur_v));
-                                    double cr = cbrt_seed(B_d / (2.0 * A_d)); iv L2 = pt(fmax_(1e-30, cr * cr));
-                                    double sl2 = mul(pt(0.5), pt(fmin_(isqrt(L2).hi, divp(L2, isqrt(pt(vh_min))).hi))).hi;
-                                    saw_hi = up1(saw_hi + up1(sl2 + divp(mul(PI, pt(0.5)), mul(pt(16.0), mul(pt(ko), mul(isqrt(pt(cur_v)), isqrt(L2))))).hi));
+                                    if (saw_hi < 1e100) {
+                                        double fp_cur = F_prime_v_hi(cur_v, 0.0);
+                                        double fp_top = F_prime_v_hi(dn1(0.5 * vh_min), 0.0);
+                                        double A_n = 0.5 * fp_top;
+                                        double B_n = (3.14159265 * 0.5 * fp_cur) / (8.0 * ko);
+                                        double cr = cbrt_seed(B_n / (2.0 * A_n));
+                                        double l2_d = fmin_(dn1(0.5 * (vh_min - cur_v)), fmax_(1e-30, cr * cr));
+                                        if (l2_d > 0.0) {
+                                            double v_cut2 = dn1(vh_min - l2_d);
+                                            double fp_v2 = F_prime_v_hi(v_cut2, 0.0);
+                                            double psip_v2 = psi_prime_top_lo(l2_d, 0.0, eps2_hi.hi);
+                                            double sl2 = mul(pt(0.5), mul(pt(fp_v2), pt(l2_d))).hi;
+                                            double bon = (psip_v2 > 0.0) ? divp(pt(fp_cur), mul(pt(8.0), mul(pt(ko), pt(psip_v2)))).hi : 1e300;
+                                            saw_hi = up1(saw_hi + up1(sl2 + bon));
+                                        } else {
+                                            saw_hi = 1e300;
+                                        }
+                                    }
                                 }
                                 double vdc_hi = vaaler_vdc_outer_deg_hi(vd, mus, H_min, ko);
                                 double tot_err = up1(endp_hi + up1(saw_hi + vdc_hi));
@@ -4067,6 +4125,77 @@ static double dpsi_2q_edges_ok_hi(double ma, double mu2_lo, double mu2_hi, doubl
     return divp(mul(pt(up1(s_bot + s_top)), eexp(-dn1(mu2_lo))), PI).hi;
 }
 
+static double F_prime_v_hi(double v, double eps2_lo)
+{
+    if (!(v > 0.0)) return 1e300;
+    double sum = 0.0;
+    for (int j = 0; j < NQ_FAST; j++) {
+        double s2_lo = SIN2_CELL[j * (NQUAD / NQ_FAST)].lo;
+        double rad_lo = dn1(v + dn1(eps2_lo * s2_lo));
+        if (!(rad_lo > 0.0)) return 1e300;
+        sum = up1(sum + divp(pt(1.0), isqrt(pt(rad_lo))).hi);
+    }
+    /* (2/pi) * (pi/(2*NQ_FAST)) = 1/NQ_FAST */
+    return divp(pt(sum), pt((double)NQ_FAST)).hi;
+}
+
+static double psi_prime_v_lo(double v, double eps2_lo, double eps2_hi, double vh_min)
+{
+    if (!(v > 0.0 && v < vh_min)) return 0.0;
+    /* Lower bound on (1/(2*pi)) int_{mu_tp}^{mu2} dmu / sqrt(eps2 * sinh^2(mu) - v)
+     * in u = exp(-(mu2 - mu)) in [sqrt(v) + sqrt(v + eps2), 1]. */
+    double u_bot_hi = up1(sqrt_hi(v) + sqrt_hi(up1(v + eps2_hi)));
+    if (!(u_bot_hi < 1.0)) return 0.0;
+    const int NS = 32;
+    iv DU = divp(sub(pt(1.0), pt(u_bot_hi)), pt((double)NS));
+    if (!(DU.lo > 0.0)) return 0.0;
+    double sum_lo = 0.0;
+    /* u * sqrt(0.25*(u - eps2_lo/u)^2 - v) is strictly increasing on [u_bot_hi, 1],
+     * so on each subinterval the minimum integrand is at the upper endpoint u_hi. */
+    for (int j = 0; j < NS; j++) {
+        double u_hi = sub(pt(1.0), mul(pt((double)j), pt(DU.lo))).hi;
+        if (u_hi > 1.0) u_hi = 1.0;
+        iv U = pt(u_hi);
+        iv half_diff = mul(pt(0.5), sub(U, divp(pt(eps2_lo), U)));
+        iv p_hi = sub(mul(half_diff, half_diff), pt(v));
+        if (p_hi.hi > 0.0) {
+            double den_hi = mul(U, isqrt(pt(p_hi.hi))).hi;
+            sum_lo = dn1(sum_lo + divp(pt(DU.lo), pt(den_hi)).lo);
+        }
+    }
+    return divp(pt(sum_lo), mul(pt(2.0), PI)).lo;
+}
+
+static double psi_prime_top_lo(double l2_d, double eps2_lo, double eps2_hi)
+{
+    /* Lower bound on psi'(v_h(mu2) - l2_d; eps2) uniformly over ALL eps2 in [eps2_lo, eps2_hi].
+     * Using z = sqrt(y^2 - v), psi'(v_h(eps2) - l2_d; eps2)
+     *   = (1/(2*pi)) * int_0^{sqrt(l2_d)} dz / sqrt((v_h(eps2) - l2_d + z^2) * (v_h(eps2) + eps2 - l2_d + z^2)),
+     * where v_h(eps2) = 0.25*(1 - eps2)^2 <= 0.25*(1 - eps2_lo)^2 = vh_max,
+     * and v_h(eps2) + eps2 = 0.25*(1 + eps2)^2 <= 0.25*(1 + eps2_hi)^2 = vp_max. */
+    if (!(l2_d > 0.0)) return 0.0;
+    double vh_max = mul(pt(0.25), mul(sub(pt(1.0), pt(eps2_lo)), sub(pt(1.0), pt(eps2_lo)))).hi;
+    double vp_max = mul(pt(0.25), mul(add(pt(1.0), pt(eps2_hi)), add(pt(1.0), pt(eps2_hi)))).hi;
+    double base1_hi = sub(pt(vh_max), pt(l2_d)).hi;
+    double base2_hi = sub(pt(vp_max), pt(l2_d)).hi;
+    if (!(base1_hi > 0.0 && base2_hi > 0.0)) return 0.0;
+    double z_max_lo = sqrt_lo(l2_d);
+    if (!(z_max_lo > 0.0)) return 0.0;
+    const int NS = 16;
+    iv DZ = divp(pt(z_max_lo), pt((double)NS));
+    if (!(DZ.lo > 0.0)) return 0.0;
+    double sum_lo = 0.0;
+    for (int j = 0; j < NS; j++) {
+        double z_hi = mul(pt((double)(j + 1)), pt(DZ.lo)).hi;
+        double z2_hi = up1(z_hi * z_hi);
+        double d1_hi = up1(base1_hi + z2_hi);
+        double d2_hi = up1(base2_hi + z2_hi);
+        double den_hi = isqrt(mul(pt(d1_hi), pt(d2_hi))).hi;
+        sum_lo = dn1(sum_lo + divp(pt(DZ.lo), pt(den_hi)).lo);
+    }
+    return divp(pt(sum_lo), mul(pt(2.0), PI)).lo;
+}
+
 static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, double *kout0_out)
 {
     double mu2_lo = dn1(ma + ha), mu2_hi = up1(mb + hb);
@@ -4085,10 +4214,23 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
     {
         iv ema = eexp(ma), emma = divp(pt(1.0), ema);
         iv sh_ma = mul(pt(0.5), sub(ema, emma));
-        double pt2 = divp(pt(sub(pt(0.5), mul(pt(sh_ma.lo), eexp(-up1(mu2_hi)))).hi), PI).hi;
+        /* Exact box max of (0.5*(1 - eps2) - sinh(mu1)*exp(-mu2)) / pi at (ma, mu2_hi) */
+        double pt2 = divp(sub(mul(pt(0.5), sub(pt(1.0), pt(eps2_lo))),
+                              mul(pt(sh_ma.lo), eexp(-up1(mu2_hi)))), PI).hi;
         if (pt2 > 0.0 && pt2 < psi_tot_ok_hi) psi_tot_ok_hi = pt2;
     }
-    double dpsi_2q_ok_hi = divp(mul(sub(eexp(-dn1(ma)), eexp(-up1(mu2_hi))), eexp(-dn1(mu2_lo))), PI).hi;
+    double dpsi_2q_ok_hi;
+    {
+        /* Exact box max of exp(-mu2)*(exp(-mu1) - exp(-mu2))/pi */
+        double c_hi = eexp(-dn1(ma)).hi;
+        double u_lo = eexp(-up1(mu2_hi)).lo;
+        double u_hi = eexp(-dn1(mu2_lo)).hi;
+        double half_c = 0.5 * c_hi;
+        double val_hi = (u_hi <= half_c) ? mul(pt(u_hi), sub(pt(c_hi), pt(u_hi))).hi
+                      : ((u_lo >= half_c) ? mul(pt(u_lo), sub(pt(c_hi), pt(u_lo))).hi
+                                          : mul(pt(0.25), mul(pt(c_hi), pt(c_hi))).hi);
+        dpsi_2q_ok_hi = divp(pt(val_hi), PI).hi;
+    }
     double dpsi_edges_15 = dpsi_2q_edges_ok_hi(ma, mu2_lo, mu2_hi, 0.15, 0.15);
     double vh_min = mul(pt(0.25), mul(sub(pt(1.0), pt(eps2_hi)), sub(pt(1.0), pt(eps2_hi)))).lo;
     if (!(vh_min > 0.0)) return 0;
@@ -4096,6 +4238,18 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
     double bulk_saw_c_in = sawtooth_bulk_coeff_hi(mk(eps1_lo, eps1_hi), dn1(ha));
     double sh2_2_in_hi = mul(pt(0.5), sub(eexp(up1(2.0 * hb)), mul(mul(pt(eps1_lo), pt(eps1_lo)), eexp(-up1(2.0 * hb))))).hi;
     double F_2q_ok_hi = divp(mul(pt(4.0), isqrt(pt(eps2_hi))), PI).hi;
+    double dF_2q_B1_ok_hi = 0.0;
+    if (mb > 0.0) {
+        iv e_mb = eexp(mb), em_mb = divp(pt(1.0), e_mb);
+        iv sh_mb = mul(pt(0.5), sub(e_mb, em_mb));
+        double sh_mb_hi = sh_mb.hi, sh_mb2 = up1(sh_mb_hi * sh_mb_hi), s_df = 0.0;
+        for (int j = 0; j < NQUAD; j++) {
+            double s2_lo = SIN2_CELL[j].lo;
+            double term = (s2_lo > 0.0) ? fmin_(sh_mb_hi, divp(pt(sh_mb2), add(isqrt(add(pt(sh_mb2), pt(s2_lo))), isqrt(pt(s2_lo)))).hi) : sh_mb_hi;
+            s_df = up1(s_df + term);
+        }
+        dF_2q_B1_ok_hi = mul(divp(QUAD_W, PI), mul(pt(s_df), eexp(-dn1(mu2_lo)))).hi;
+    }
 
     double cands[7] = {0.03, 0.07, 0.13, 0.22, 0.36, 0.55, 0.85};
     double best_ko = 1e300;
@@ -4111,9 +4265,7 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
         iv eps_cut_iv = mk(eexp(-up1(2.0 * mu_cut)).lo, eexp(-dn1(2.0 * mu_cut)).hi);
         iv I_cut_iv = mul(I_norm(eps_cut_iv, 0.0), e_cut);
         double dI_sliv_ok_hi = divp(mul(pt(fmax_(0.0, sub(I_cut_iv, I_ma_iv).hi)), eexp(-dn1(mu2_lo))), PI).hi;
-        double dpsi_sliv2q_hi = dpsi_tp_shell_ok_hi(0.0, mu_cut, mu2_lo, mu2_hi);
-        /* Wait: dpsi_sliv2q is from b=2q (mu=0) to b=2q cosh(2 mu_cut) on [ma, mu2], which is <= dpsi_tp_shell_ok_hi(ma, mu_cut) + ...
-         * Actually use the exact Stage 4 loop for dpsi_sliv2q_hi (fast and already verified)! */
+        double dpsi_sliv2q_hi = 0.0;
         {
             iv sh_a2 = mul(sh_cut, sh_cut);
             double u_top = fmin_(mu_cut, mu2_hi);
@@ -4140,13 +4292,29 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
             dpsi_sliv2q_hi = divp(mul(pt(up1(p1 + p2)), eexp(-dn1(mu2_lo))), PI).hi;
         }
 
-        double vcut_min = mul(pt(2.0), mul(eexp(-up1(2.0 * mu2_hi)), mul(pt(sh_cut.lo), pt(sh_cut.lo)))).lo;
+        double vcut_min = mul(eexp(-up1(2.0 * mu2_hi)), mul(pt(sh_cut.lo), pt(sh_cut.lo))).lo;
         if (!(vcut_min > 0.0 && vcut_min < vh_min)) continue;
 
-        /* Shell-split Vaaler candidates mu_vdc in [mu_cut, mu2_lo] across N in {1, 2, 3, 7, 15} */
+        /* Precompute saw_tp_hi ko-independent part: sum of (1/8) * Fp(cur) / psi_p_lo(nxt) * (ko) */
+        double saw_tp_c1_over_ko = 0.0;
+        double cur_v_top = vcut_min;
+        {
+            double cur_v = vcut_min;
+            while (up1(2.0 * cur_v) < 0.85 * vh_min) {
+                double nxt_v = dn1(2.0 * cur_v);
+                double fp = F_prime_v_hi(cur_v, eps2_lo);
+                double psip = psi_prime_v_lo(nxt_v, eps2_lo, eps2_hi, vh_min);
+                if (!(psip > 0.0 && fp < 1e100)) { saw_tp_c1_over_ko = 1e300; break; }
+                saw_tp_c1_over_ko = up1(saw_tp_c1_over_ko + divp(pt(fp), mul(pt(8.0), pt(psip))).hi);
+                cur_v = nxt_v;
+            }
+            cur_v_top = cur_v;
+        }
+        double fp_cur_top = F_prime_v_hi(cur_v_top, eps2_lo);
+
         double vdc_mus[12];
         int nvdc = 0;
-        vdc_mus[nvdc++] = -1.0; /* pure zero-Vaaler pointwise */
+        vdc_mus[nvdc++] = -1.0;
         double v_frac[4] = {0.35, 0.55, 0.72, 0.86};
         for (int ivt = 0; ivt < 4; ivt++) {
             double mv = mu_cut + v_frac[ivt] * (mu2_lo - mu_cut);
@@ -4157,7 +4325,16 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
         double dmax_tp = up1(mu2_hi - mu_cut);
         double dmax_sliv = up1(mu2_hi - ma);
 
-        static const int DEG_IDX[3] = {0, 2, 4}; /* N in {1, 3, 15} */
+
+        typedef struct {
+            double ko;
+            int ric_ok, nbulk;
+            double l_ric, tb_sliv, E_tp_mid;
+            double tau_cands[2], df_cands[2];
+        } ko_memo_t;
+        ko_memo_t memo[128];
+        int nmemo = 0;
+        static const int DEG_IDX[3] = {0, 2, 4};
         for (int ivm = 0; ivm < nvdc; ivm++) {
             double mu_vdc = vdc_mus[ivm];
             double dpsi_pt_shell = (mu_vdc > mu_cut) ? dpsi_tp_shell_ok_hi(mu_cut, mu_vdc, mu2_lo, mu2_hi) : 0.0;
@@ -4167,58 +4344,103 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
 
             double lo = 40.0, hi = 80.0;
             int fnd = 0;
-            for (int p = 0; p < 24; p++) {
-                double ko = (p < 18) ? hi : (0.5 * (lo + hi)); if (p < 18 && hi > best_ko) break;
+            for (int p = 0; p < 30; p++) {
+                double ko = (p < 18) ? hi : (0.5 * (lo + hi)); if (p < 18 && hi >= best_ko) { if (lo >= best_ko) break; hi = best_ko; ko = hi; }
                 int ok_g = 0;
                 double kap_in_lo = mul(pt(ko), pt(rho_lo.lo)).lo;
                 double k_lo = mul(pt(ko), eexp(-up1(mu2_hi))).lo;
                 double kap_cut_lo = mul(pt(k_lo), pt(e_cut.lo)).lo;
                 double q_lo = dn1(0.25 * dn1(eps2_lo * dn1(ko * ko)));
 
-                double tau_bulk = 1e9, df_tr = 1e9;
-                int bulk_ok = 0;
-                if (ma >= 0.28) {
-                    iv LB = pt(3.0), lb32 = mul(LB, isqrt(LB));
-                    iv sh2_1 = mul(pt(0.5), sub(pt(1.0), mul(pt(eps1_lo), pt(eps1_lo))));
-                    double D0_in = mul(LB, icbrt(mul(sh2_1, sh2_1))).hi;
-                    iv KIN = pt(kap_in_lo), k13 = icbrt(KIN), k23 = mul(pt(k13.lo), pt(k13.lo));
-                    iv one_p_e1 = add(pt(1.0), pt(eps1_lo));
-                    iv s1 = mul(pt(0.5), sub(pt(1.0), pt(eps1_hi)));
-                    if (kap_in_lo > 2.0 && s1.lo > 0.0 && mul(mul(pt(0.25), mul(one_p_e1, one_p_e1)), k23).lo > D0_in) {
-                        iv w_low = divp(mul(SQRT2, pt(eps1_hi)), mul(mul(pt(2.0), KIN), mul(s1, mul(s1, s1))));
-                        if (w_low.hi < 0.90) {
-                            tau_bulk = fmax_(divp(pt(3.0), mul(mul(pt(8.0), PI), lb32)).hi,
-                                             divp(mul(pt(1.5), w_low), PI).hi);
-                            df_tr = divp(mul(isqrt(mul(pt(2.0), pt(D0_in))), pt(rho_hi.hi)), pt(k13.lo)).hi;
-                            bulk_ok = 1;
+                int mi = -1;
+                for (int m_i = 0; m_i < nmemo; m_i++) {
+                    if (memo[m_i].ko == ko) { mi = m_i; break; }
+                }
+                double l_ric = 1e9, tb_sliv = 1e9, E_tp_mid = 2.6370;
+                int ric_ok = 0, nbulk = 0;
+                double tau_cands[2], df_cands[2];
+                if (mi >= 0) {
+                    ric_ok = memo[mi].ric_ok;
+                    l_ric = memo[mi].l_ric;
+                    tb_sliv = memo[mi].tb_sliv;
+                    E_tp_mid = memo[mi].E_tp_mid;
+                    nbulk = memo[mi].nbulk;
+                    for (int k = 0; k < nbulk; k++) { tau_cands[k] = memo[mi].tau_cands[k]; df_cands[k] = memo[mi].df_cands[k]; }
+                } else {
+                    ric_ok = (kap_cut_lo > 4.0) && tau_tp_best_cert_hi(mu_cut, dmax_tp, kap_cut_lo, &l_ric);
+                    tb_sliv = (k_lo > 0.1) ? tau_band_cert_hi(ma, dmax_sliv, k_lo, 0) : 1e9;
+                    if (ric_ok && tb_sliv < 1e4) {
+                        if (ma > 0.0) {
+                            iv LB = pt(3.0), lb32 = mul(LB, isqrt(LB));
+                            iv sh2_1 = mul(pt(0.5), sub(pt(1.0), mul(pt(eps1_lo), pt(eps1_lo))));
+                            double D0_in = mul(LB, icbrt(mul(sh2_1, sh2_1))).hi;
+                            iv KIN = pt(kap_in_lo), k13 = icbrt(KIN), k23 = mul(pt(k13.lo), pt(k13.lo));
+                            iv one_p_e1 = add(pt(1.0), pt(eps1_lo));
+                            iv s1 = mul(pt(0.5), sub(pt(1.0), pt(eps1_hi)));
+                            if (kap_in_lo > 2.0 && s1.lo > 0.0 && mul(mul(pt(0.25), mul(one_p_e1, one_p_e1)), k23).lo > D0_in) {
+                                iv w_low = divp(mul(SQRT2, pt(eps1_hi)), mul(mul(pt(2.0), KIN), mul(s1, mul(s1, s1))));
+                                if (w_low.hi < 0.90) {
+                                    tau_cands[nbulk] = fmax_(divp(pt(3.0), mul(mul(pt(8.0), PI), lb32)).hi,
+                                                             divp(mul(pt(1.5), w_low), PI).hi);
+                                    iv Db_k2 = divp(pt(D0_in), pt(k23.lo));
+                                    double sq_Db = isqrt(Db_k2).hi;
+                                    iv s0 = sh_norm(mk(eps1_lo, eps1_hi), 0.0);
+                                    iv s0_2 = mul(s0, s0);
+                                    double f_sum_hi = 0.0;
+                                    for (int j = 0; j < NQ_FAST; j++) {
+                                        double s2_lo = SIN2_CELL[j * (NQUAD / NQ_FAST)].lo;
+                                        double u_lo = add(s0_2, mul(pt(eps1_lo), pt(s2_lo))).lo;
+                                        double term = sq_Db;
+                                        if (u_lo > Db_k2.hi) {
+                                            double den = dn1(sqrt_lo(u_lo) + sqrt_lo(dn1(u_lo - Db_k2.hi)));
+                                            if (den > 0.0) {
+                                                double alt = divp(Db_k2, pt(den)).hi;
+                                                if (alt < term) term = alt;
+                                            }
+                                        } else if (u_lo > 0.0) {
+                                            double alt = divp(Db_k2, isqrt(pt(u_lo))).hi;
+                                            if (alt < term) term = alt;
+                                        }
+                                        f_sum_hi = up1(f_sum_hi + term);
+                                    }
+                                    df_cands[nbulk] = mul(pt(rho_hi.hi), mul(divp(pt(QW_FAST.hi), PI), pt(f_sum_hi))).hi;
+                                    nbulk++;
+                                }
+                            }
+                        }
+                        if (q_lo > 16.0) {
+                            double sq_q = sqrt_lo(q_lo);
+                            double del_bk = fmin_(0.40, up1(4.0 / sq_q));
+                            double b_bk = dn1(eps2_lo * dn1(1.0 - del_bk));
+                            double tu = 1e9;
+                            if (bulk_unimodal_tau_hi(b_bk, ko, eps2_lo, eps2_hi, eps1_lo, eps1_hi, rho_lo.lo, rho_hi.hi, &tu)) {
+                                double f_bk_lo = F_tp_trap_lo(b_bk, eps2_box);
+                                double df1 = fmax_(0.0, up1(F_2q_ok_hi - f_bk_lo));
+                                double df2 = isqrt(mul(pt(2.0), mul(pt(eps2_hi), pt(del_bk)))).hi;
+                                tau_cands[nbulk] = tu;
+                                df_cands[nbulk] = up1(((df1 < df2) ? df1 : df2) + dF_2q_B1_ok_hi);
+                                nbulk++;
+                            }
+                        }
+                        double c_ang = -1.0;
+                        if (q_lo > 40.0 && angular_airy_uniform_c_lo(q_lo, 0.15, 0.15, &c_ang)) {
+                            double em = up1(2.0 - dn1(2.0 * c_ang));
+                            if (em < E_tp_mid) E_tp_mid = em;
                         }
                     }
-                } else if (q_lo > 16.0) {
-                    double sq_q = sqrt_lo(q_lo);
-                    double del_bk = fmin_(0.40, up1(4.0 / sq_q));
-                    double b_bk = dn1(eps2_lo * dn1(1.0 - del_bk));
-                    double tu = 1e9;
-                    if (bulk_unimodal_tau_hi(b_bk, ko, eps2_lo, eps2_hi, eps1_lo, eps1_hi, rho_lo.lo, rho_hi.hi, &tu)) {
-                        tau_bulk = tu;
-                        /* EXACT sharp df_tr using F_2q_ok_hi - F_tp_trap_lo(b_bk, eps2_box)! */
-                        double f_bk_lo = F_tp_trap_lo(b_bk, eps2_box);
-                        double df1 = fmax_(0.0, up1(F_2q_ok_hi - f_bk_lo));
-                        double df2 = isqrt(mul(pt(2.0), mul(pt(eps2_hi), pt(del_bk)))).hi;
-                        df_tr = (df1 < df2) ? df1 : df2;
-                        bulk_ok = 1;
+                    if (nmemo < 128) {
+                        memo[nmemo].ko = ko; memo[nmemo].ric_ok = ric_ok; memo[nmemo].l_ric = l_ric;
+                        memo[nmemo].tb_sliv = tb_sliv; memo[nmemo].E_tp_mid = E_tp_mid; memo[nmemo].nbulk = nbulk;
+                        for (int k = 0; k < nbulk; k++) { memo[nmemo].tau_cands[k] = tau_cands[k]; memo[nmemo].df_cands[k] = df_cands[k]; }
+                        nmemo++;
                     }
                 }
-
-                double l_ric = 1e9;
-                int ric_ok = (kap_cut_lo > 4.0) && tau_tp_best_cert_hi(mu_cut, dmax_tp, kap_cut_lo, &l_ric);
-                double tb_sliv = (k_lo > 0.1) ? tau_band_cert_hi(ma, dmax_sliv, k_lo, 0) : 1e9;
                 iv w_ang = (k_lo > 0.0) ? divp(pt(1.0), mul(pt(4.0), mul(pt(k_lo), pt(sh_cut3.lo)))) : pt(1e9);
+                if (ric_ok && tb_sliv < 1e4 && w_ang.hi < 0.45 && saw_tp_c1_over_ko < 1e100) {
 
-                if (bulk_ok && ric_ok && tb_sliv < 1e4 && w_ang.hi < 0.45) {
                     double L_sliv = up1(0.5 + tb_sliv);
-                    iv c_bulk = sub(pt(0.5), pt(tau_bulk));
-                    iv c_tp   = sub(pt(0.5), pt(l_ric));
-                    if (c_bulk.lo >= c_tp.hi && c_tp.lo > 0.0) {
+                    iv c_tp = sub(pt(0.5), pt(l_ric));
+                    if (nbulk > 0 && c_tp.lo > 0.0) {
                         iv delta_ang = divp(mul(pt(7.0), w_ang), mul(pt(3.0), PI));
                         iv ER_pt = add(pt(1.0), mul(pt(2.0), delta_ang));
                         iv delta_ang_vdc = delta_ang;
@@ -4234,54 +4456,55 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
                         iv ER_base = (mu_vdc < 0.0) ? ER_pt : add(pt(vd->two_CN_hi), mul(mul(pt(4.0), PI), mul(pt(vd->sum_jc_hi), delta_ang_vdc)));
                         if (mu_vdc >= 0.0 && ER_base.hi > ER_pt.hi) ER_base = ER_pt;
 
-                        /* Angular Airy-Prufer on middle [-2q*0.85, 2q*0.85] + 3-line TP on 15% edges! */
-                        double E_tp_mid = 2.6370, E_tp_edg = 2.6370;
-                        double c_ang = -1.0;
-                        if (q_lo > 40.0 && angular_airy_uniform_c_lo(q_lo, 0.15, 0.15, &c_ang)) {
-                            double em = up1(2.0 - dn1(2.0 * c_ang));
-                            if (em < E_tp_mid) E_tp_mid = em;
-                        }
-
-                        iv pos_main = add(mul(c_tp, pt(F2_ok_lo)), mul(sub(c_bulk, pt(c_tp.hi)), pt(F1_ok_lo)));
-                        iv sliv_pen = add(mul(add(pt(c_tp.hi), pt(tb_sliv)), pt(dI_sliv_ok_hi)),
-                                          mul(add(pt(c_bulk.hi), pt(tb_sliv)), pt(df_tr)));
-                        iv pos_perim = sub(pos_main, sliv_pen);
-
+                        double E_tp_edg = 2.6370;
                         double dpsi_mid = fmax_(0.0, dpsi_2q_ok_hi);
                         iv e_mid_ex = pt(fmax_(0.0, sub(pt(E_tp_mid), pt(ER_base.lo)).hi));
                         iv e_edg_ex = pt(fmax_(0.0, sub(pt(E_tp_edg), pt(E_tp_mid)).hi));
                         iv e_sl_ex  = pt(fmax_(0.0, sub(E_ANG, pt(ER_base.lo)).hi));
                         iv e_sh_ex  = (mu_vdc > mu_cut) ? pt(fmax_(0.0, sub(ER_pt, pt(ER_base.lo)).hi)) : pt(0.0);
-
                         iv ang_cost = add(mul(ER_base, pt(psi_tot_ok_hi)),
                                           add(add(mul(e_mid_ex, pt(dpsi_mid)), mul(e_edg_ex, pt(dpsi_edges_15))),
                                               add(mul(e_sl_ex, pt(dpsi_sliv2q_hi)), mul(e_sh_ex, pt(dpsi_pt_shell)))));
-                        iv perim = sub(pos_perim, ang_cost);
 
-                        if (perim.lo > 0.0) {
-                            double endp_hi = divp(add(mul(pt(up1(4.0 + 2.0 * L_sliv)), E_ANG),
-                                                      pt((mu_vdc < 0.0) ? 0.0 : (4.0 * vd->two_qmax_hi))), pt(ko)).hi;
-                            double saw_bulk_hi = mul(pt(bulk_saw_c_in), isqrt(divp(pt(rho_hi.hi), pt(ko)))).hi;
-                            double saw_s1 = up1(0.5 * up1(df_tr + dI_sliv_ok_hi));
-                            double saw_s2 = up1(0.5 * df_tr + mul(pt(rho_hi.hi), pt(sawtooth_band_term_hi(mk(eps1_lo, eps1_hi), dn1(ha), sh2_2_in_hi, kap_in_lo))).hi);
-                            double saw_sliv_hi = (saw_s1 < saw_s2) ? saw_s1 : saw_s2;
-                            double saw_tp_hi = 0.0;
-                            {
-                                double cur_v = vcut_min;
-                                while (up1(2.0 * cur_v) < vh_min) {
-                                    double nxt_v = dn1(2.0 * cur_v), gap_lo = dn1(vh_min - nxt_v);
-                                    if (!(gap_lo > 0.0)) break;
-                                    saw_tp_hi = up1(saw_tp_hi + divp(mul(PI, pt(0.5)), mul(pt(16.0), mul(pt(ko), mul(isqrt(pt(cur_v)), isqrt(pt(gap_lo)))))).hi);
-                                    cur_v = nxt_v;
-                                }
-                                double A_d = 0.5 / sqrt_seed(vh_min), B_d = (3.14159265 * 0.5) / (16.0 * ko * sqrt_seed(cur_v));
-                                double cr = cbrt_seed(B_d / (2.0 * A_d)); iv L2 = pt(fmax_(1e-30, cr * cr));
-                                double sl2 = mul(pt(0.5), pt(fmin_(isqrt(L2).hi, divp(L2, isqrt(pt(vh_min))).hi))).hi;
-                                saw_tp_hi = up1(saw_tp_hi + up1(sl2 + divp(mul(PI, pt(0.5)), mul(pt(16.0), mul(pt(ko), mul(isqrt(pt(cur_v)), isqrt(L2))))).hi));
+                        double endp_hi = divp(add(mul(pt(up1(4.0 + 2.0 * L_sliv)), E_ANG),
+                                                  pt((mu_vdc < 0.0) ? 0.0 : (4.0 * vd->two_qmax_hi))), pt(ko)).hi;
+                        double saw_bulk_hi = mul(pt(bulk_saw_c_in), isqrt(divp(pt(rho_hi.hi), pt(ko)))).hi;
+                        double saw_tp_hi = divp(pt(saw_tp_c1_over_ko), pt(ko)).hi;
+                        {
+                            /* Top piece [cur_v_top, v_h(mu2)] split at v_cut2(mu2) = v_h(mu2) - l2_d */
+                            double fp_top_hi = F_prime_v_hi(dn1(0.5 * vh_min), eps2_lo);
+                            double A_n = 0.5 * fp_top_hi;
+                            double B_n = (3.14159265 * 0.5 * fp_cur_top) / (8.0 * ko);
+                            double cr = cbrt_seed(B_n / (2.0 * A_n));
+                            double l2_d = fmin_(dn1(0.5 * (vh_min - cur_v_top)), fmax_(1e-30, cr * cr));
+                            if (l2_d > 0.0) {
+                                double v_cut2 = dn1(vh_min - l2_d);
+                                double fp_v2 = F_prime_v_hi(v_cut2, eps2_lo);
+                                double psip_v2 = psi_prime_top_lo(l2_d, eps2_lo, eps2_hi);
+                                double sl2 = mul(pt(0.5), mul(pt(fp_v2), pt(l2_d))).hi;
+                                double bon = (psip_v2 > 0.0) ? divp(pt(fp_cur_top), mul(pt(8.0), mul(pt(ko), pt(psip_v2)))).hi : 1e300;
+                                saw_tp_hi = up1(saw_tp_hi + up1(sl2 + bon));
+                            } else {
+                                saw_tp_hi = 1e300;
                             }
-                            double vdc_tp_hi = (mu_vdc < 0.0) ? 0.0 : vaaler_vdc_outer_deg_hi(vd, mu_vdc, mu2_lo, ko);
-                            double tot_err = up1(up1(endp_hi + saw_bulk_hi) + up1(up1(saw_sliv_hi + saw_tp_hi) + vdc_tp_hi));
-                            if (dn1(perim.lo - tot_err) >= 0.0) ok_g = 1;
+                        }
+                        double vdc_tp_hi = (mu_vdc < 0.0) ? 0.0 : vaaler_vdc_outer_deg_hi(vd, mu_vdc, mu2_lo, ko);
+
+                        for (int ib = 0; ib < nbulk; ib++) {
+                            double tau_bulk = tau_cands[ib], df_tr = df_cands[ib];
+                            iv c_bulk = sub(pt(0.5), pt(tau_bulk));
+                            if (!(c_bulk.lo >= c_tp.hi)) continue;
+                            iv pos_main = add(mul(c_tp, pt(F2_ok_lo)), mul(sub(c_bulk, pt(c_tp.hi)), pt(F1_ok_lo)));
+                            iv sliv_pen = add(mul(add(pt(c_tp.hi), pt(tb_sliv)), pt(dI_sliv_ok_hi)),
+                                              mul(add(pt(c_bulk.hi), pt(tb_sliv)), pt(df_tr)));
+                            iv perim = sub(sub(pos_main, sliv_pen), ang_cost);
+                            if (perim.lo > 0.0) {
+                                double saw_s1 = up1(0.5 * up1(df_tr + dI_sliv_ok_hi));
+                                double saw_s2 = up1(0.5 * df_tr + mul(pt(rho_hi.hi), pt(sawtooth_band_term_hi(mk(eps1_lo, eps1_hi), dn1(ha), sh2_2_in_hi, kap_in_lo))).hi);
+                                double saw_sliv_hi = (saw_s1 < saw_s2) ? saw_s1 : saw_s2;
+                                double tot_err = up1(up1(endp_hi + saw_bulk_hi) + up1(up1(saw_sliv_hi + saw_tp_hi) + vdc_tp_hi));
+                                if (dn1(perim.lo - tot_err) >= 0.0) { ok_g = 1; break; }
+                            }
                         }
                     }
                 }
@@ -4296,7 +4519,6 @@ static int find_p5_unified_kout0(double ma, double mb, double ha, double hb, dou
     *kout0_out = best_ko;
     return 1;
 }
-
 
 static int find_p5_best_kout0(double ma, double mb, double ha, double hb, double q2max, double *kout0_out)
 {
